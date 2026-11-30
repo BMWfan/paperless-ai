@@ -31,7 +31,7 @@ try {
   if (!path || flag !== '--source-sha' || !/^[a-f0-9]{40}$/.test(sha ?? '') || extra.length) throw new Error('Usage: node --import tsx scripts/audit-amount-report.mjs report.json --source-sha <reviewed-40-char-SHA>');
   const raw = readReport(path);
   const root = fileURLToPath(new URL('../', import.meta.url));
-  const fixture = name => execFileSync('git', ['-C', root, 'show', `${sha}:test/processing/${name}`], { encoding: 'utf8', maxBuffer: 1_048_576, stdio: ['ignore', 'pipe', 'pipe'] });
+  const fixture = name => execFileSync('git', ['-C', root, 'show', `${sha}:test/processing/${name}`], { encoding: 'utf8', maxBuffer: 1_048_576, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: '' } });
   const pair = fixture('amount-scope.fixture.json'), confirmation = fixture('amount-confirmation.fixture.json');
   const contract = confirmationContract(sha, JSON.parse(pair), JSON.parse(confirmation));
   const result = auditAmountReport(JSON.parse(raw), contract);

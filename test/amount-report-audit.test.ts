@@ -1,5 +1,6 @@
+import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -133,6 +134,37 @@ describe('Offline confirmation report audit', () => {
       expect(result.error).toBeUndefined(); expect(result.signal).toBeNull();
       expect(result.status).toBe(2); expect(result.stdout).toBe('');
       expect(result.stderr).toContain('Audit refused');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it('refuses missing promised Git blobs without lazy fetching from even a local remote', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'amount-audit-promisor-'));
+    const seed = join(dir, 'seed'), clone = join(dir, 'clone');
+    const env = { ...process.env, GIT_ALLOW_PROTOCOL: 'file', GIT_NO_LAZY_FETCH: '0' };
+    const git = (args: string[], cwd = seed) => execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    try {
+      mkdirSync(join(seed, 'test', 'processing'), { recursive: true });
+      git(['init', '--quiet', '--object-format=sha1']);
+      git(['config', 'uploadpack.allowFilter', 'true']);
+      for (const name of ['amount-scope.fixture.json', 'amount-confirmation.fixture.json']) {
+        writeFileSync(join(seed, 'test', 'processing', name), readFileSync(new URL(`./processing/${name}`, import.meta.url)));
+      }
+      git(['add', '.']);
+      git(['-c', 'user.name=Audit fixture', '-c', 'user.email=audit@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', 'Synthetic fixtures']);
+      const source = git(['rev-parse', 'HEAD']).trim();
+      git(['clone', '--quiet', '--filter=blob:none', '--no-checkout', pathToFileURL(seed).href, clone]);
+      const missing = () => git(['rev-list', '--objects', '--all', '--missing=print'], clone).split('\n').filter(line => line.startsWith('?')).sort();
+      const before = missing(); expect(before.length).toBeGreaterThan(0);
+      mkdirSync(join(clone, 'scripts'), { recursive: true }); mkdirSync(join(clone, 'test', 'helpers'), { recursive: true });
+      writeFileSync(join(clone, 'package.json'), '{"type":"module"}');
+      writeFileSync(join(clone, 'scripts', 'audit-amount-report.mjs'), readFileSync(new URL('../scripts/audit-amount-report.mjs', import.meta.url)));
+      writeFileSync(join(clone, 'test', 'helpers', 'amountReportAudit.ts'), readFileSync(new URL('./helpers/amountReportAudit.ts', import.meta.url)));
+      const input = fixture(); input.sha = source;
+      const report = join(dir, 'report.json'), trace = join(dir, 'git-trace'); writeFileSync(report, JSON.stringify(input));
+      const result = spawnSync(process.execPath, ['--import', 'tsx', join(clone, 'scripts', 'audit-amount-report.mjs'), report, '--source-sha', source], { encoding: 'utf8', env: { ...env, GIT_TRACE: trace }, timeout: 10_000 });
+      expect(result.error).toBeUndefined(); expect(result.status).toBe(2); expect(result.stdout).toBe('');
+      expect(readFileSync(trace, 'utf8')).not.toMatch(/(?:run_command:|built-in:).*\bfetch\b/);
+      expect(missing()).toEqual(before);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
