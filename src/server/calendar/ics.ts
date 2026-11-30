@@ -80,7 +80,9 @@ export function buildIcs(events: IcsEvent[], opts: { name?: string; now?: number
       const start = `${compactDate(e.date)}T${e.time.replace(':', '')}00`;
       lines.push(`DTSTART:${start}`, 'DURATION:PT1H');
     } else {
-      lines.push(`DTSTART;VALUE=DATE:${compactDate(e.date)}`, `DTEND;VALUE=DATE:${compactDate(nextDay(e.date))}`, 'TRANSP:TRANSPARENT');
+      lines.push(`DTSTART;VALUE=DATE:${compactDate(e.date)}`);
+      // The exclusive end of the last four-digit year is not an RFC 5545 date.
+      lines.push(e.date === '9999-12-31' ? 'DURATION:P1D' : `DTEND;VALUE=DATE:${compactDate(nextDay(e.date))}`, 'TRANSP:TRANSPARENT');
     }
     lines.push(`SUMMARY:${escapeText(e.title)}`, `DESCRIPTION:${escapeText(description)}`, `URL:${e.url}`, `CATEGORIES:${escapeText(KIND_LABEL[e.kind])}`);
     // A reminder one day before payments, deadlines and expiry dates (apps may ignore alarms of subscribed calendars).

@@ -37,6 +37,13 @@ describe('iCal feed', () => {
     expect(foldLine('short')).toBe('short');
   });
 
+  it('keeps the last representable all-day date valid without a five-digit exclusive end year', () => {
+    const ics = buildIcs([{ ...base, date: '9999-12-31', origin: 'contract-confirmed' }]).replace(/\r\n /g, '');
+    expect(ics).toContain('DTSTART;VALUE=DATE:99991231');
+    expect(ics).toContain('DURATION:P1D'); expect(ics).not.toContain('DTEND:'); expect(ics).not.toContain('DTEND;');
+    expect(ics).toContain('Explicitly confirmed contract snapshot');
+  });
+
   it('is an empty but valid calendar without events', () => {
     expect(buildIcs([])).toMatch(/^BEGIN:VCALENDAR\r\n[\s\S]*END:VCALENDAR\r\n$/);
   });
