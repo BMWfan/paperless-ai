@@ -50,6 +50,11 @@ describe('Explicit contract calendar confirmation', () => {
     expect((await confirm(p)).statusCode).toBe(409);
     expect((await confirm(await preview())).json().events[0]).toMatchObject({ id, date: '2033-01-01', dismissed: true });
     expect(h.ctx.repos.calendar.get(id)?.dismissed_at).not.toBeNull();
+    // Native A→B→A must not make the original intent valid after a newer local acceptance.
+    h.paperless.docs.get(1)!.custom_fields[0].value = '2032-02-29';
+    expect((await confirm(p)).statusCode).toBe(409);
+    expect(h.ctx.repos.calendar.get(id)?.date).toBe('2033-01-01');
+    expect((await confirm(await preview())).json().events[0]).toMatchObject({ id, date: '2032-02-29', dismissed: true });
     expect(h.paperless.requests.every(r => r.method === 'GET')).toBe(true);
     expect(h.llm.chatRequests()).toHaveLength(0); expect(h.ctx.learning.summary()).toEqual(learning);
   });

@@ -14,6 +14,10 @@ const params = z.object({ id: z.coerce.number().int().positive() });
 const entry = z.object({ role: z.enum(CONTRACT_DATE_ROLES), snapshotDigest: z.string().regex(/^[a-f0-9]{64}$/) }).strict();
 const body = z.object({ entries: z.array(entry).min(1).max(3).refine(e => new Set(e.map(x => x.role)).size === e.length, 'Duplicate roles') }).strict();
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
+function nativeSnapshotOf(snapshot: string | null): string | null {
+  try { const value = JSON.parse(snapshot ?? 'null'); return typeof value?.native === 'string' ? value.native : null; }
+  catch { return null; }
+}
 
 export const contractCalendarRoutes = ({ ctx }: Services): FastifyPluginAsync => async fastify => {
   const app = fastify.withTypeProvider<ZodTypeProvider>();
@@ -34,23 +38,27 @@ export const contractCalendarRoutes = ({ ctx }: Services): FastifyPluginAsync =>
     const existing = ctx.repos.calendar.contractDates(source, documentId);
     const dates = CONTRACT_DATE_ROLES.map(role => {
       const field = contractCell(role, config, definitions, doc);
-      const snapshot = JSON.stringify({ source, documentId, title: doc.title, documentType: doc.document_type, config, role, binding: config.fields[role], date: field.state === 'value' ? field.value : null });
+      const nativeSnapshot = JSON.stringify({ source, documentId, title: doc.title, documentType: doc.document_type, config, role, binding: config.fields[role], date: field.state === 'value' ? field.value : null });
       const prior = existing.find(e => e.origin === 'contract-confirmed' && e.document_id === documentId && e.contract_role === role);
-      return { role, state: field.state, date: field.value, fieldName: config.fields[role]?.name ?? null, snapshotDigest: hash(snapshot), snapshot,
-        confirmed: prior ? { id: prior.id, date: prior.date, dismissed: prior.dismissed_at !== null, changed: prior.confirmation_snapshot !== snapshot, confirmedAt: prior.confirmed_at } : null };
+      const priorSnapshot = prior?.confirmation_snapshot ?? null;
+      const snapshot = JSON.stringify({ native: nativeSnapshot, previous: priorSnapshot ? hash(priorSnapshot) : null });
+      return { role, state: field.state, date: field.value, fieldName: config.fields[role]?.name ?? null, snapshotDigest: hash(snapshot), snapshot, nativeSnapshot, priorSnapshot,
+        confirmed: prior ? { id: prior.id, date: prior.date, dismissed: prior.dismissed_at !== null, changed: nativeSnapshotOf(priorSnapshot) !== nativeSnapshot, confirmedAt: prior.confirmed_at } : null };
     });
     return { documentId, title: doc.title, source, dates };
   }
-  const publicPreview = (p: Awaited<ReturnType<typeof preview>>): ContractCalendarPreview => ({ documentId: p.documentId, title: p.title, dates: p.dates.map(({ snapshot: _snapshot, ...date }) => date) });
+  const publicPreview = (p: Awaited<ReturnType<typeof preview>>): ContractCalendarPreview => ({ documentId: p.documentId, title: p.title, dates: p.dates.map(({ role, state, date, fieldName, snapshotDigest, confirmed }) => ({ role, state, date, fieldName, snapshotDigest, confirmed })) });
   app.get('/api/contracts/:id/calendar-preview', { config: { auth: 'session' }, schema: { params } }, async req => publicPreview(await preview(req.params.id)));
   app.post('/api/contracts/:id/calendar-confirm', { config: { auth: 'session' }, schema: { params, body } }, async req => {
     requireSameOrigin(req);
     const p = await preview(req.params.id);
     const entries = req.body.entries.map(selected => {
       const current = p.dates.find(d => d.role === selected.role)!;
-      if (current.state !== 'value' || !current.date || current.snapshotDigest !== selected.snapshotDigest) throw new HttpProblem(409, 'Contract date changed or unavailable; refresh preview');
+      const sameNative = nativeSnapshotOf(current.priorSnapshot) === current.nativeSnapshot;
+      const retry = sameNative && current.priorSnapshot !== null && hash(current.priorSnapshot) === selected.snapshotDigest;
+      if (current.state !== 'value' || !current.date || (current.snapshotDigest !== selected.snapshotDigest && !retry)) throw new HttpProblem(409, 'Contract date or prior confirmation changed; refresh preview');
       const kind: EventKind = selected.role === 'cancelBy' ? 'deadline' : selected.role === 'end' ? 'expiry' : 'other';
-      return { role: selected.role, date: current.date, title: `${CONTRACT_LABELS[selected.role]}: ${p.title}`.slice(0, 500), kind, snapshot: current.snapshot };
+      return { role: selected.role, date: current.date, title: `${CONTRACT_LABELS[selected.role]}: ${p.title}`.slice(0, 500), kind, snapshot: sameNative ? current.priorSnapshot! : current.snapshot };
     });
     // No awaits after the final source check: synchronous SQLite transaction.
     const events = ctx.repos.calendar.confirmContracts(p.source, p.documentId, p.title, entries, `user:${req.principal?.kind === 'user' ? req.principal.userId : 'unknown'}`);

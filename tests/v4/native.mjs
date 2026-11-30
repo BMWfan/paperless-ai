@@ -224,6 +224,13 @@ await ai(`/api/contracts/${contractDoc.id}/calendar-confirm`, confirmationBody, 
 const changedPreview = await ai(`/api/contracts/${contractDoc.id}/calendar-preview`, undefined, session);
 assert.equal(changedPreview.dates.find(d => d.role === 'end').confirmed.changed, true);
 assert.equal((await ai('/api/calendar', undefined, session)).events.find(e => e.id === confirmedId).date, '2032-02-29');
+const changedDate = changedPreview.dates.find(d => d.role === 'end');
+assert.equal((await ai(`/api/contracts/${contractDoc.id}/calendar-confirm`, { entries: [{ role: 'end', snapshotDigest: changedDate.snapshotDigest }] }, session)).events[0].id, confirmedId);
+await pl(`/documents/${contractDoc.id}/`, { custom_fields: [{ field: fields.date.id, value: '2032-02-29' }] }, 'PATCH');
+await ai(`/api/contracts/${contractDoc.id}/calendar-confirm`, confirmationBody, session, 409);
+const returnedDate = (await ai(`/api/contracts/${contractDoc.id}/calendar-preview`, undefined, session)).dates.find(d => d.role === 'end');
+assert.equal((await ai(`/api/contracts/${contractDoc.id}/calendar-confirm`, { entries: [{ role: 'end', snapshotDigest: returnedDate.snapshotDigest }] }, session)).events[0].id, confirmedId);
+
 await ai(`/api/calendar/${confirmedId}/dismiss`, {}, session);
 await ai(`/api/calendar/${confirmedId}/restore`, {}, session);
 const feedInfo = await ai('/api/calendar/feed', undefined, session);
