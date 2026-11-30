@@ -113,3 +113,33 @@ A real archived report still has to be supplied for its actual outcome to be
 audited; no new inference is authorized or needed. No workflow, permission,
 application, writer or schema changes are made. Revert the audit
 helper/CLI/tests and this section to roll back the development tool.
+### Audit the existing confirmation report inside GitHub
+
+The manual `quality-report-audit.yml` workflow additionally supports existing run
+`45246852744`, artifact
+`model-regression-e998c61247c6fa9bc42e48d1e8df33cc28275f26`. Other run IDs keep the
+historical report-audit path. This mode does not start another measurement or
+model, and uses the existing `contents: read` / `actions: read` permissions.
+
+The owner-approved temporary branch is `chore/issue20-existing-report-audit`.
+After explicit approval, dispatch the existing workflow on that branch with
+`run_id=45246852744`. The current task authorizes exactly one such dispatch; it
+is not an automatic retry schedule or a merge/publication authorization.
+The workflow downloads the original JSON and immediately retains an unchanged
+copy as `existing-confirmation-source-<new-run-id>` for 30 days. It prepares the
+pinned source via a separate authenticated checkout and local object fetch;
+the auditor itself remains offline. Node 22 dependencies are installed with
+lifecycle scripts disabled; no provider credentials or model runtime are used.
+
+Only validated audit JSON is printed, with hashes and case results. The audit
+JSON is also retained as `existing-confirmation-audit-<new-run-id>`. Exit 1 means
+a valid mismatch/partial/unmeasured sample and intentionally fails the audit
+step; it is not an infrastructure success or model qualification. Exit 2 means
+invalid/unavailable input or fixtures. Original bytes are preserved before
+this step even when the audit fails. Never infer case outcomes from the job's
+success/failure alone; inspect the JSON.
+
+No application or release workflow changes are involved. Main retains the old
+workflow until a separately approved merge. Rollback is discarding this branch
+or reverting the workflow/docs/policy-test changes; report copies already made
+remain as evidence until their artifact expiry.
