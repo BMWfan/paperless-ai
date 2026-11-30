@@ -45,6 +45,17 @@ if (process.argv[2] === 'restart') {
   assert.ok(examples.examples.some(row => row.document_id === expected.documentId), 'confirmed example/audit state lost across restart');
   assert.equal((await stats()).calls, expected.modelCalls, 'restart unexpectedly called the model');
   assert.equal((await ai('/api/learning/settings')).mode, expected.mode, 'learning mode lost across restart');
+  if (expected.contractDocumentId) {
+    const login = await fetch(fixture.aiUrl + '/api/auth/login', { method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'fixture-user', password: 'isolated-v4-password' }), signal: AbortSignal.timeout(20000) });
+    assert.equal(login.status, 200);
+    const cookie = login.headers.get('set-cookie')?.split(';')[0]; assert.ok(cookie);
+    const contracts = await ai('/api/contracts', undefined, { Cookie: cookie });
+    assert.ok(contracts.documents.some(doc => doc.id === expected.contractDocumentId), 'contract mapping lost across restart');
+    if (expected.contractEventId) {
+      const calendar = await ai('/api/calendar', undefined, { Cookie: cookie });
+      assert.ok(calendar.events.some(e => e.id === expected.contractEventId && e.date === '2032-02-29' && e.origin === 'contract-confirmed'), 'confirmed contract snapshot lost across restart');
+    }
+  }
   console.log('PASS: real app restart preserved pending and confirmed learning without inference.');
   process.exit(0);
 }
@@ -180,5 +191,57 @@ try {
 } finally {
   await pl(`/workflows/${nativeWorkflow.id}/`, { enabled: false }, 'PATCH');
 }
-fs.writeFileSync(expectedFile, JSON.stringify({ scope: fixture.scope, documentId: document.id, pendingEventId: external.id, modelCalls: callsBefore, mode: (await ai('/api/learning/settings')).mode }), { mode: 0o600 });
+// Session-only metadata overview: real native type filter/field projection, no writer/model.
+const contractType = await pl('/document_types/', { name: `Fixture contract ${Date.now()}`, matching_algorithm: 0 }, 'POST', 201);
+const contractDoc = await upload('SYNTHETIC TEST DATA ONLY\nPrivate contract overview fixture.');
+await pl(`/documents/${contractDoc.id}/`, { document_type: contractType.id, custom_fields: [
+  { field: fields.number.id, value: 'CONTRACT-NEW-41' }, { field: fields.keep.id, value: 'Fixture private party' }, { field: fields.date.id, value: '2032-02-29' },
+] }, 'PATCH');
+await ai('/api/contracts', undefined, aiHeaders, 403);
+const mappings = await ai('/api/contracts/settings', undefined, session);
+await request(fixture.aiUrl, '/api/contracts/settings', session, { snapshotDigest: mappings.snapshotDigest, documentTypeIds: [contractType.id],
+  fields: { number: fields.number.id, party: fields.keep.id, end: fields.date.id } }, 'PUT');
+const learningBeforeContracts = await ai('/api/learning/summary');
+const contracts = await ai('/api/contracts?page=1', undefined, session);
+assert.equal(contracts.configured, true); assert.equal(contracts.count, 1); assert.equal(contracts.documents.length, 1);
+assert.equal(contracts.documents[0].id, contractDoc.id);
+assert.equal(contracts.documents[0].fields.number.value, 'CONTRACT-NEW-41');
+assert.equal(contracts.documents[0].fields.party.value, 'Fixture private party');
+assert.equal(contracts.documents[0].fields.end.value, '2032-02-29');
+assert.deepEqual(await ai('/api/learning/summary'), learningBeforeContracts, 'contract reads changed learning');
+assert.equal((await stats()).calls, callsBefore, 'contract overview called a model');
+console.log('PASS: session-only contracts filtered native metadata/typed values without inference or learning changes.');
+await request(fixture.aiUrl, '/api/settings', session, { config: { processing: { functions: { events: true } } } }, 'PUT');
+const datePreview = await ai(`/api/contracts/${contractDoc.id}/calendar-preview`, undefined, session);
+const selectedDate = datePreview.dates.find(d => d.role === 'end');
+assert.equal(selectedDate.date, '2032-02-29'); assert.equal(selectedDate.state, 'value');
+const confirmationBody = { entries: [{ role: 'end', snapshotDigest: selectedDate.snapshotDigest }] };
+const confirmed = await ai(`/api/contracts/${contractDoc.id}/calendar-confirm`, confirmationBody, session);
+const confirmedId = confirmed.events[0].id;
+assert.equal((await ai(`/api/contracts/${contractDoc.id}/calendar-confirm`, confirmationBody, session)).events[0].id, confirmedId);
+await pl(`/documents/${contractDoc.id}/`, { custom_fields: [{ field: fields.date.id, value: '2033-01-01' }] }, 'PATCH');
+await ai(`/api/contracts/${contractDoc.id}/calendar-confirm`, confirmationBody, session, 409);
+const changedPreview = await ai(`/api/contracts/${contractDoc.id}/calendar-preview`, undefined, session);
+assert.equal(changedPreview.dates.find(d => d.role === 'end').confirmed.changed, true);
+assert.equal((await ai('/api/calendar', undefined, session)).events.find(e => e.id === confirmedId).date, '2032-02-29');
+const changedDate = changedPreview.dates.find(d => d.role === 'end');
+assert.equal((await ai(`/api/contracts/${contractDoc.id}/calendar-confirm`, { entries: [{ role: 'end', snapshotDigest: changedDate.snapshotDigest }] }, session)).events[0].id, confirmedId);
+await pl(`/documents/${contractDoc.id}/`, { custom_fields: [{ field: fields.date.id, value: '2032-02-29' }] }, 'PATCH');
+await ai(`/api/contracts/${contractDoc.id}/calendar-confirm`, confirmationBody, session, 409);
+const returnedDate = (await ai(`/api/contracts/${contractDoc.id}/calendar-preview`, undefined, session)).dates.find(d => d.role === 'end');
+assert.equal((await ai(`/api/contracts/${contractDoc.id}/calendar-confirm`, { entries: [{ role: 'end', snapshotDigest: returnedDate.snapshotDigest }] }, session)).events[0].id, confirmedId);
+
+await ai(`/api/calendar/${confirmedId}/dismiss`, {}, session);
+await ai(`/api/calendar/${confirmedId}/restore`, {}, session);
+const feedInfo = await ai('/api/calendar/feed', undefined, session);
+const feedResponse = await fetch(fixture.aiUrl + feedInfo.path, { signal: AbortSignal.timeout(20000) });
+assert.equal(feedResponse.status, 200);
+const feedText = (await feedResponse.text()).replace(/\r\n /g, '');
+assert.ok(feedText.includes(`UID:paperless-ai-event-${confirmedId}@paperless-ai`));
+assert.ok(feedText.includes('DTSTART;VALUE=DATE:20320229'));
+assert.deepEqual(await ai('/api/learning/summary'), learningBeforeContracts, 'calendar confirmation changed learning');
+assert.equal((await stats()).calls, callsBefore, 'contract confirmation called a model');
+console.log('PASS: explicit native-date confirmation/idempotency/stale-409/retained snapshot/iCal without inference or learning changes.');
+
+fs.writeFileSync(expectedFile, JSON.stringify({ scope: fixture.scope, documentId: document.id, pendingEventId: external.id, contractDocumentId: contractDoc.id, contractEventId: confirmedId, modelCalls: callsBefore, mode: (await ai('/api/learning/settings')).mode }), { mode: 0o600 });
 console.log('PASS: external metadata stayed pending in automatic mode; learned pattern extracted NEW-99 instead of copying NEW-42.');

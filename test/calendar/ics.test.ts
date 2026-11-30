@@ -30,11 +30,19 @@ describe('iCal feed', () => {
 
   it('escapes text and folds long lines without splitting characters', () => {
     expect(escapeText('a\\b;c,d\ne')).toBe(String.raw`a\\b\;c\,d\ne`);
+    expect(escapeText('a\rb\r\nc\n')).toBe(String.raw`a\nb\nc\n`);
     const long = `SUMMARY:${'ä'.repeat(60)}`;
     const folded = foldLine(long);
     for (const part of folded.split('\r\n')) expect(Buffer.byteLength(part)).toBeLessThanOrEqual(75);
     expect(folded.split('\r\n').map((p, i) => (i ? p.slice(1) : p)).join('')).toBe(long);
     expect(foldLine('short')).toBe('short');
+  });
+
+  it('keeps the last representable all-day date valid without a five-digit exclusive end year', () => {
+    const ics = buildIcs([{ ...base, date: '9999-12-31', origin: 'contract-confirmed' }]).replace(/\r\n /g, '');
+    expect(ics).toContain('DTSTART;VALUE=DATE:99991231');
+    expect(ics).toContain('DURATION:P1D'); expect(ics).not.toContain('DTEND:'); expect(ics).not.toContain('DTEND;');
+    expect(ics).toContain('Explicitly confirmed contract snapshot');
   });
 
   it('is an empty but valid calendar without events', () => {

@@ -1,3 +1,4 @@
+import { requireSameOrigin } from '../http/origin.js';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { FastifyPluginAsync } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
@@ -28,6 +29,7 @@ export const calendarRoutes =
     const enabled = () => ctx.cfg.processing.functions.events;
     const toDto = (r: CalendarEventRow): CalendarEvent => ({
       id: r.id,
+      ...(r.origin === 'contract-confirmed' ? { origin: r.origin, confirmedAt: r.confirmed_at, sourceRole: r.contract_role } : {}),
       documentId: r.document_id,
       documentTitle: r.document_title,
       url: ctx.documentLink(r.document_id),
@@ -57,7 +59,7 @@ export const calendarRoutes =
       },
       async (req): Promise<CalendarResponse> => ({
         enabled: enabled(),
-        events: repo.list(req.query).map(toDto),
+        events: repo.list({ ...req.query, sourceUrl: ctx.cfg.paperless.url }).map(toDto),
         scannedDocuments: repo.scannedCount(),
         scan: scanner.status,
       }),
@@ -68,6 +70,12 @@ export const calendarRoutes =
       ['restore', false],
     ] as const) {
       app.post(`/api/calendar/:id/${action}`, { schema: { params: z.object({ id: z.coerce.number().int().positive() }) } }, async (req) => {
+        const event = repo.get(req.params.id);
+        if (event?.origin === 'contract-confirmed') {
+          if (req.principal?.kind !== 'user') throw new HttpProblem(403, 'Confirmed contracts require a browser session');
+          requireSameOrigin(req);
+          if (event.contract_source !== ctx.cfg.paperless.url) throw notFound('Date unavailable for this source');
+        }
         if (!repo.setDismissed(req.params.id, dismissed)) throw notFound('Date not found');
         return { ok: true };
       });
@@ -116,8 +124,9 @@ export const calendarRoutes =
         if (!expected || !sameSecret(given, expected)) return reply.code(404).send({ error: 'Not found' });
         const from = new Date(Date.now() - FEED_PAST_DAYS * 86_400_000).toISOString().slice(0, 10);
         const ics = buildIcs(
-          repo.list({ from }).map((r) => ({
+          repo.list({ from, sourceUrl: ctx.cfg.paperless.url }).map((r) => ({
             id: r.id,
+            origin: r.origin,
             documentId: r.document_id,
             documentTitle: r.document_title,
             title: r.title,
