@@ -1,3 +1,4 @@
+import { ContractDates } from './ContractDates';
 import { useState } from 'react';
 import { Link } from 'wouter';
 import { CONTRACT_LABELS, CONTRACT_ROLES, contractRoleTypes, type ContractPage, type ContractSettingsView, type ContractRole } from '@shared/contracts';
@@ -62,6 +63,7 @@ export default function ContractsPage() {
           <a className="break-words font-semibold underline" href={doc.url} target="_blank" rel="noreferrer">{doc.title || `Document #${doc.id}`}</a>
           <p className="text-sm text-muted">Source: Paperless-ngx metadata · verification not established</p>
           <dl className="grid gap-3 sm:grid-cols-2">{CONTRACT_ROLES.map(role => { const field = doc.fields[role]; return <div key={role}><dt className="font-medium">{CONTRACT_LABELS[role]}</dt><dd className="break-words">{field.state === 'value' ? <>{field.value}{field.truncated && '… (open source for full value)'}</> : states[field.state]}</dd></div>; })}</dl>
+          {list.data?.calendarEnabled && <ContractDates documentId={doc.id} />}
         </Card>)}</div>
         {!list.data.documents.length && <p>No contracts on this page.</p>}
         <div className="my-4 flex gap-2"><Button disabled={page === 1} onClick={() => setPage(page - 1)}>Previous contracts</Button><Button disabled={page * 25 >= (list.data.count ?? 0)} onClick={() => setPage(page + 1)}>Next contracts</Button></div>

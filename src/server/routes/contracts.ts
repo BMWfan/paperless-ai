@@ -1,4 +1,4 @@
-/** Native metadata only. Configuration writes are local; documents and calendar are never written. */
+/** Native metadata only. This overview only reads metadata; explicit calendar confirmation has separate routes. */
 import type { FastifyPluginAsync } from 'fastify';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -20,7 +20,7 @@ const emptyFields = () => Object.fromEntries(CONTRACT_ROLES.map(role => [role, n
 const mappingDigest = (sourceUrl: string, types: { id: number; name: string }[], fields: PaperlessCustomField[]) => createHash('sha256')
   .update(JSON.stringify({ sourceUrl, types: types.map(({ id, name }) => ({ id, name })).sort((a, b) => a.id - b.id),
     fields: fields.map(({ id, name, data_type }) => ({ id, name, data_type })).sort((a, b) => a.id - b.id) })).digest('hex');
-function cell(role: ContractRole, config: ContractConfig, definitions: PaperlessCustomField[], doc: PaperlessDocument): ContractCell {
+export function contractCell(role: ContractRole, config: ContractConfig, definitions: PaperlessCustomField[], doc: PaperlessDocument): ContractCell {
   const binding = config.fields[role];
   if (!binding) return { state: 'not-mapped', value: null };
   const definition = definitions.find(f => f.id === binding.id);
@@ -86,6 +86,6 @@ export const contractRoutes = ({ ctx }: Services): FastifyPluginAsync => async f
     if (!Number.isSafeInteger(docs.count) || docs.count < 0 || !Array.isArray(docs.results) || docs.results.length > 25 ||
         docs.results.some(d => !Number.isSafeInteger(d.id) || d.id <= 0 || typeof d.title !== 'string' || !ids.includes(d.document_type ?? 0)) || new Set(docs.results.map(d => d.id)).size !== docs.results.length) throw new HttpProblem(502, 'Paperless returned an invalid contract page');
     return { ...result, configured: true, count: docs.count, documents: docs.results.map(doc => ({ id: doc.id, title: doc.title ?? '', url: ctx.documentLink(doc.id),
-      fields: Object.fromEntries(CONTRACT_ROLES.map(role => [role, cell(role, config, definitions, doc)])) as Record<ContractRole, ContractCell> })) };
+      fields: Object.fromEntries(CONTRACT_ROLES.map(role => [role, contractCell(role, config, definitions, doc)])) as Record<ContractRole, ContractCell> })) };
   });
 };

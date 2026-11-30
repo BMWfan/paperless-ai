@@ -765,4 +765,40 @@ test('private contracts show only mapped native metadata and render markup as te
   await expect(page.locator('main img')).toHaveCount(0);
   await expect(page.getByText('2032-02-29', { exact: true })).toBeVisible();
   await expect(page.getByText(/verification not established/)).toBeVisible();
+  await page.getByRole('button', { name: 'Review calendar dates', exact: true }).click();
+  const confirmation = page.getByRole('region', { name: 'Contract calendar confirmation' });
+  const saveDate = confirmation.getByRole('button', { name: 'Confirm selected calendar dates', exact: true });
+  await expect(saveDate).toBeDisabled();
+  await confirmation.getByRole('checkbox', { name: 'Confirm End date', exact: true }).check();
+  await saveDate.click();
+  await expect(confirmation.getByText('Selected contract dates confirmed in the existing calendar.')).toBeVisible();
+  await expect(confirmation.getByText(/Last confirmed: 2032-02-29/)).toBeVisible();
+  await expect(saveDate).toBeDisabled();
+  await page.goto('/calendar');
+  await expect(page.getByText(/Confirmed contract snapshot/)).toBeVisible();
+  const firstCalendar = await (await page.request.get('/api/calendar')).json();
+  const accepted = firstCalendar.events.find((e: { origin?: string; documentId: number }) => e.origin === 'contract-confirmed' && e.documentId === 2);
+  expect(accepted).toBeTruthy();
+  await page.goto('/contracts');
+  await page.getByRole('button', { name: 'Review calendar dates', exact: true }).click();
+  // Change the native date after the preview. A stale confirmation is rejected,
+  // then fresh explicit selection replaces the same stable calendar slot.
+  await request.patch(`${info.paperlessUrl}/api/documents/2/`, { headers, data: { custom_fields: [{ field: fields.end, value: '2033-01-01' }] } });
+  await confirmation.getByRole('button', { name: 'Reload dates', exact: true }).click();
+  await expect(confirmation.getByText(/Source or mapping changed/)).toBeVisible();
+  await confirmation.getByRole('checkbox', { name: 'Confirm End date', exact: true }).check();
+  await request.patch(`${info.paperlessUrl}/api/documents/2/`, { headers, data: { custom_fields: [{ field: fields.end, value: '2034-01-01' }] } });
+  await confirmation.getByRole('button', { name: 'Confirm selected calendar dates', exact: true }).click();
+  await expect(confirmation.getByText(/Reload dates to check the current confirmation/)).toBeVisible();
+  await expect(confirmation.getByRole('button', { name: 'Confirm selected calendar dates', exact: true })).toBeDisabled();
+  await confirmation.getByRole('button', { name: 'Reload dates', exact: true }).click();
+  await expect(confirmation.getByText(/Last confirmed: 2032-02-29/)).toBeVisible();
+  await confirmation.getByRole('checkbox', { name: 'Confirm End date', exact: true }).check();
+  await confirmation.getByRole('button', { name: 'Confirm selected calendar dates', exact: true }).click();
+  await expect(confirmation.getByText(/Last confirmed: 2034-01-01/)).toBeVisible();
+  const replacedCalendar = await (await page.request.get('/api/calendar')).json();
+  const replaced = replacedCalendar.events.filter((e: { origin?: string; documentId: number }) => e.origin === 'contract-confirmed' && e.documentId === 2);
+  expect(replaced).toHaveLength(1); expect(replaced[0].id).toBe(accepted.id);
+
+
 });

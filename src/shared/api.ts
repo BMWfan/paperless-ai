@@ -241,6 +241,9 @@ export interface SessionInfo {
 // ---------------------------------------------------------------- calendar
 
 export interface CalendarEvent extends SuggestedEvent {
+  origin?: 'ai' | 'contract-confirmed';
+  confirmedAt?: number | null;
+  sourceRole?: string | null;
   id: number;
   documentId: number;
   documentTitle: string | null;

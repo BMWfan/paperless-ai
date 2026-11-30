@@ -30,3 +30,18 @@ export interface ContractPage {
   calendarEnabled: boolean;
   documents: { id: number; title: string; url: string; fields: Record<ContractRole, ContractCell> }[];
 }
+
+export const CONTRACT_DATE_ROLES = ['start', 'end', 'cancelBy'] as const;
+export type ContractDateRole = (typeof CONTRACT_DATE_ROLES)[number];
+export interface ContractCalendarPreview {
+  documentId: number;
+  title: string;
+  dates: {
+    role: ContractDateRole;
+    state: ContractCell['state'];
+    date: string | null;
+    fieldName: string | null;
+    snapshotDigest: string;
+    confirmed: { id: number; date: string; dismissed: boolean; changed: boolean; confirmedAt: number | null } | null;
+  }[];
+}

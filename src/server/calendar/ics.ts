@@ -5,6 +5,7 @@
 import type { EventKind } from '../../shared/api.js';
 
 export interface IcsEvent {
+  origin?: 'ai' | 'contract-confirmed';
   id: number;
   documentId: number;
   documentTitle: string | null;
@@ -27,7 +28,7 @@ const KIND_LABEL: Record<EventKind, string> = {
 
 /** Text values: backslash, semicolon, comma and line breaks are escaped. */
 export function escapeText(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/;/g, String.raw`\;`).replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  return value.replace(/\\/g, '\\\\').replace(/;/g, String.raw`\;`).replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
 }
 
 /** Lines longer than 75 octets are folded (continuation lines start with a space), never inside a UTF-8 character. */
@@ -72,14 +73,16 @@ export function buildIcs(events: IcsEvent[], opts: { name?: string; now?: number
     'X-PUBLISHED-TTL:PT6H',
   ];
   for (const e of events) {
-    const description = [`${KIND_LABEL[e.kind]} – from document #${e.documentId}${e.documentTitle ? ` “${e.documentTitle}”` : ''}`, e.url].join('\n');
+    const description = [`${KIND_LABEL[e.kind]} – from document #${e.documentId}${e.documentTitle ? ` “${e.documentTitle}”` : ''}`, e.url, ...(e.origin === 'contract-confirmed' ? ['Explicitly confirmed contract snapshot; later native changes are not automatically checked.'] : [])].join('\n');
     lines.push('BEGIN:VEVENT', `UID:paperless-ai-event-${e.id}@paperless-ai`, `DTSTAMP:${stamp}`);
     if (e.time) {
       // Floating local time: shown at the time written in the document, wherever the calendar is.
       const start = `${compactDate(e.date)}T${e.time.replace(':', '')}00`;
       lines.push(`DTSTART:${start}`, 'DURATION:PT1H');
     } else {
-      lines.push(`DTSTART;VALUE=DATE:${compactDate(e.date)}`, `DTEND;VALUE=DATE:${compactDate(nextDay(e.date))}`, 'TRANSP:TRANSPARENT');
+      lines.push(`DTSTART;VALUE=DATE:${compactDate(e.date)}`);
+      // The exclusive end of the last four-digit year is not an RFC 5545 date.
+      lines.push(e.date === '9999-12-31' ? 'DURATION:P1D' : `DTEND;VALUE=DATE:${compactDate(nextDay(e.date))}`, 'TRANSP:TRANSPARENT');
     }
     lines.push(`SUMMARY:${escapeText(e.title)}`, `DESCRIPTION:${escapeText(description)}`, `URL:${e.url}`, `CATEGORIES:${escapeText(KIND_LABEL[e.kind])}`);
     // A reminder one day before payments, deadlines and expiry dates (apps may ignore alarms of subscribed calendars).
