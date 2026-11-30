@@ -79,7 +79,7 @@ Use Node 22 with the repository's existing dependencies. The explicit SHA must
 match the report; the CLI reads the pair/confirmation fixture blobs from that
 Git commit, not today's working-tree fixtures. Only the frozen eight-case
 `amount-scope-confirmation-v1` / GPT-5.4 mini snapshot is supported. Other
-protocols require their own reviewed contract. Input is capped at 1 MiB.
+protocols require their own reviewed contract. Input must be a regular file and is capped at 1 MiB. The CLI checks the opened descriptor and reads at most the limit plus one rejection byte, so growth after the size check cannot cause an unbounded read. Pipes/devices are refused without reading their data; nonblocking open prevents a FIFO from blocking before the descriptor check.
 
 The audit verifies case identity, document/description/expected values, duplicate
 and unknown cases, model/protocol/SHA, recorded scoring, one-attempt bounds,
@@ -100,7 +100,7 @@ provider responses/request bodies are absent from the existing report, so the
 auditor cannot reconstruct them or independently recompute request hashes.
 
 Verification uses synthetic reports, including tampering, partial results,
-missing usage and CLI exit codes. A real archived report still has to be supplied
+missing usage, CLI exit codes, exact/oversized regular inputs and a FIFO without a writer. A real archived report still has to be supplied
 for its actual outcome to be audited; no new inference is authorized or needed.
 No workflow, permission, application, writer or schema changes are made. Revert
 the audit helper/CLI/tests and this section to roll back the development tool.

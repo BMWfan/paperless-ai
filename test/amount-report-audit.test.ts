@@ -110,4 +110,30 @@ describe('Offline confirmation report audit', () => {
       expect(invalid.stderr).not.toContain('secret-fixture-marker');
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
+  it('accepts an exact-limit regular report and refuses one byte over the limit without changing it', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'amount-audit-limit-'));
+    try {
+      const source = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+      const input = fixture(); input.sha = source;
+      const json = Buffer.from(JSON.stringify(input));
+      const padded = Buffer.concat([json, Buffer.alloc(1_048_576 - json.length, 32)]);
+      const file = join(dir, 'report.json'); writeFileSync(file, padded);
+      const run = () => spawnSync(process.execPath, ['--import', 'tsx', 'scripts/audit-amount-report.mjs', file, '--source-sha', source], { encoding: 'utf8', timeout: 5000 });
+      expect(run().status).toBe(0); expect(readFileSync(file)).toEqual(padded);
+      const oversized = Buffer.concat([padded, Buffer.from(' ')]); writeFileSync(file, oversized);
+      const result = run(); expect(result.status).toBe(2); expect(result.stdout).toBe('');
+      expect(readFileSync(file)).toEqual(oversized);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+  it.skipIf(process.platform === 'win32')('refuses a FIFO with no writer instead of blocking on open/read', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'amount-audit-pipe-'));
+    try {
+      const pipe = join(dir, 'report-pipe'); execFileSync('mkfifo', [pipe]);
+      const result = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/audit-amount-report.mjs', pipe, '--source-sha', sha], { encoding: 'utf8', timeout: 5000 });
+      expect(result.error).toBeUndefined(); expect(result.signal).toBeNull();
+      expect(result.status).toBe(2); expect(result.stdout).toBe('');
+      expect(result.stderr).toContain('Audit refused');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
 });
