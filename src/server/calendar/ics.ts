@@ -5,6 +5,7 @@
 import type { EventKind } from '../../shared/api.js';
 
 export interface IcsEvent {
+  origin?: 'ai' | 'contract-confirmed';
   id: number;
   documentId: number;
   documentTitle: string | null;
@@ -72,7 +73,7 @@ export function buildIcs(events: IcsEvent[], opts: { name?: string; now?: number
     'X-PUBLISHED-TTL:PT6H',
   ];
   for (const e of events) {
-    const description = [`${KIND_LABEL[e.kind]} – from document #${e.documentId}${e.documentTitle ? ` “${e.documentTitle}”` : ''}`, e.url].join('\n');
+    const description = [`${KIND_LABEL[e.kind]} – from document #${e.documentId}${e.documentTitle ? ` “${e.documentTitle}”` : ''}`, e.url, ...(e.origin === 'contract-confirmed' ? ['Explicitly confirmed contract snapshot; later native changes are not automatically checked.'] : [])].join('\n');
     lines.push('BEGIN:VEVENT', `UID:paperless-ai-event-${e.id}@paperless-ai`, `DTSTAMP:${stamp}`);
     if (e.time) {
       // Floating local time: shown at the time written in the document, wherever the calendar is.

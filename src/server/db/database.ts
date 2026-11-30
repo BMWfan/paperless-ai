@@ -288,6 +288,20 @@ const MIGRATIONS: Migration[] = [
         CREATE INDEX history_prompt ON history(prompt_id) WHERE prompt_id IS NOT NULL;
       `),
   },
+  {
+    version: 11,
+    name: 'confirmed contract calendar origins',
+    up: (db) => db.exec(`
+      ALTER TABLE calendar_events ADD COLUMN origin TEXT NOT NULL DEFAULT 'ai' CHECK(origin IN ('ai', 'contract-confirmed'));
+      ALTER TABLE calendar_events ADD COLUMN contract_source TEXT;
+      ALTER TABLE calendar_events ADD COLUMN contract_role TEXT;
+      ALTER TABLE calendar_events ADD COLUMN confirmation_snapshot TEXT;
+      ALTER TABLE calendar_events ADD COLUMN confirmed_by TEXT;
+      ALTER TABLE calendar_events ADD COLUMN confirmed_at INTEGER;
+      CREATE UNIQUE INDEX calendar_contract_slot ON calendar_events(contract_source, document_id, contract_role)
+        WHERE origin = 'contract-confirmed';
+    `),
+  },
 ];
 
 export function openDatabase(file: string): Db {

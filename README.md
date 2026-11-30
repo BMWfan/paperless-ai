@@ -258,7 +258,7 @@ As a last resort, `NODE_TLS_REJECT_UNAUTHORIZED=0` turns certificate checks off 
 
 ### Private contract overview
 
-The optional [contract overview](docs/contracts-overview.md) displays explicitly selected native document types and typed custom fields. It is disabled by default and does not modify documents or infer deadlines.
+The optional [contract overview](docs/contracts-overview.md) displays explicitly selected native document types and typed custom fields. It is disabled by default and does not modify documents or infer deadlines. With the existing calendar enabled, explicitly reviewed contract dates can be confirmed as local calendar snapshots that survive later AI rescans; no model call is needed.
 
 ### Document inventory
 

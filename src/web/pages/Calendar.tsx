@@ -174,6 +174,7 @@ export default function CalendarPage() {
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="font-medium">{e.title}</span>
                               <Badge tone={KIND[e.kind].tone}>{KIND[e.kind].label}</Badge>
+                              {e.origin === 'contract-confirmed' && <span className="text-xs text-muted">Confirmed contract snapshot · later native changes not automatically checked</span>}
                             </div>
                             <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-muted">
                               <span>
