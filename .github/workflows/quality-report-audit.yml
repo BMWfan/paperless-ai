@@ -11,6 +11,7 @@ permissions:
   actions: read
 jobs:
   audit:
+    if: inputs.run_id != '45246852744'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -22,3 +23,47 @@ jobs:
           pattern: learning-quality-qwen15b-42
           path: prior-quality
       - run: node tests/quality/audit-report.js prior-quality
+  confirmation:
+    if: inputs.run_id == '45246852744'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - id: report
+        uses: actions/download-artifact@v8.0.2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.run_id }}
+          name: model-regression-e998c61247c6fa9bc42e48d1e8df33cc28275f26
+          path: prior-quality
+      # Preserve original bytes before any dependency setup or audit can fail.
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: existing-confirmation-source-${{ github.run_id }}
+          path: prior-quality/model-regression-report.json
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: e998c61247c6fa9bc42e48d1e8df33cc28275f26
+          path: .audit-source
+          persist-credentials: false
+      - run: git fetch --no-tags ./.audit-source e998c61247c6fa9bc42e48d1e8df33cc28275f26
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Audit existing confirmation report without inference
+        shell: bash
+        run: |
+          set -o pipefail
+          node --import tsx scripts/audit-amount-report.mjs prior-quality/model-regression-report.json \
+            --source-sha e998c61247c6fa9bc42e48d1e8df33cc28275f26 | tee audit-result.json
+      - uses: actions/upload-artifact@v7.0.2
+        if: always() && hashFiles('audit-result.json') != ''
+        with:
+          name: existing-confirmation-audit-${{ github.run_id }}
+          path: audit-result.json
+          retention-days: 30
