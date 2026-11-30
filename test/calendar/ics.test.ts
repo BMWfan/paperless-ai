@@ -30,6 +30,7 @@ describe('iCal feed', () => {
 
   it('escapes text and folds long lines without splitting characters', () => {
     expect(escapeText('a\\b;c,d\ne')).toBe(String.raw`a\\b\;c\,d\ne`);
+    expect(escapeText('a\rb\r\nc\n')).toBe(String.raw`a\nb\nc\n`);
     const long = `SUMMARY:${'ä'.repeat(60)}`;
     const folded = foldLine(long);
     for (const part of folded.split('\r\n')) expect(Buffer.byteLength(part)).toBeLessThanOrEqual(75);

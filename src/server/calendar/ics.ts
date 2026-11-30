@@ -28,7 +28,7 @@ const KIND_LABEL: Record<EventKind, string> = {
 
 /** Text values: backslash, semicolon, comma and line breaks are escaped. */
 export function escapeText(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/;/g, String.raw`\;`).replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  return value.replace(/\\/g, '\\\\').replace(/;/g, String.raw`\;`).replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
 }
 
 /** Lines longer than 75 octets are folded (continuation lines start with a space), never inside a UTF-8 character. */
