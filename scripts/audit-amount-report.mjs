@@ -27,16 +27,16 @@ function readReport(path) {
 
 
 try {
-  const [path, flag, sha, ...extra] = process.argv.slice(2);
-  if (!path || flag !== '--source-sha' || !/^[a-f0-9]{40}$/.test(sha ?? '') || extra.length) throw new Error('Usage: node --import tsx scripts/audit-amount-report.mjs report.json --source-sha <reviewed-40-char-SHA>');
+  const [path, flag, sha, profileFlag, ...extra] = process.argv.slice(2);
+  if (!path || flag !== '--source-sha' || !/^[a-f0-9]{40}$/.test(sha ?? '') || (profileFlag !== undefined && profileFlag !== '--gpt41') || extra.length) throw new Error('Usage: node --import tsx scripts/audit-amount-report.mjs report.json --source-sha <reviewed-40-char-SHA>');
   const raw = readReport(path);
   const root = fileURLToPath(new URL('../', import.meta.url));
   const fixture = name => execFileSync('git', ['-C', root, 'show', `${sha}:test/processing/${name}`], { encoding: 'utf8', maxBuffer: 1_048_576, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: '' } });
   const pair = fixture('amount-scope.fixture.json'), confirmation = fixture('amount-confirmation.fixture.json');
-  const contract = confirmationContract(sha, JSON.parse(pair), JSON.parse(confirmation));
+  const contract = confirmationContract(sha, JSON.parse(pair), JSON.parse(confirmation), profileFlag === '--gpt41' ? 'gpt41' : undefined);
   const result = auditAmountReport(JSON.parse(raw), contract);
   const hash = data => createHash('sha256').update(data).digest('hex');
-  console.log(JSON.stringify({ reportSha256: hash(raw), fixtureBlobHashes: { pair: hash(pair), confirmation: hash(confirmation) }, ...result }, null, 2));
+  console.log(JSON.stringify({ reportSha256: hash(raw), fixtureBlobHashes: { pair: hash(pair), confirmation: hash(confirmation) }, ...result, ...(profileFlag === '--gpt41' && result.integrity === 'valid' ? { sourceReport: JSON.parse(raw) } : {}) }, null, 2));
   process.exitCode = result.integrity === 'invalid' ? 2 : result.samplePass ? 0 : 1;
 } catch {
   // Do not echo untrusted report contents, paths or accidental credentials.

@@ -72,3 +72,21 @@ it('blocks an analyzer retry at the transport boundary after the shared cap', as
   expect(report.rows).toHaveLength(16);
   expect(report.rows.every((row) => row.status === 'unmeasured')).toBe(true);
 }, 30_000);
+
+it('enforces the fixed GPT41 model, shared eight-call cap and pre-dispatch dollar cap', async () => {
+  const model41 = 'gpt-4.1-mini-2025-04-14';
+  let sent = 0;
+  const transport: typeof fetch = async () => { sent++; return new Response(null, { status: 500 }); };
+  const shared = { calls: 0, reserved: 0, stopped: false };
+  const req = { method: 'POST', body: JSON.stringify({ model: model41, messages: [{ role: 'user', content: 'synthetic' }], max_tokens: 1000 }) };
+  for (let i = 0; i < 8; i++) await meterRegression(transport, 'http://localhost:19000', 1, shared).fetch(endpoint, req);
+  await expect(meterRegression(transport, 'http://localhost:19000', 1, shared).fetch(endpoint, req)).rejects.toThrow('budget exhausted');
+  expect(sent).toBe(8);
+  const spent = { calls: 0, reserved: 0.0499, stopped: false };
+  await expect(meterRegression(transport, 'http://localhost:19000', 1, spent).fetch(endpoint, req)).rejects.toThrow('budget exhausted');
+  const wrong = { calls: 0, reserved: 0, stopped: false };
+  await expect(meterRegression(transport, 'http://localhost:19000', 1, wrong).fetch(endpoint, request())).rejects.toThrow('Unbounded');
+  const large = { ...req, body: JSON.stringify({ model: model41, messages: [{ role: 'user', content: 'synthetic' }], max_tokens: 1001 }) };
+  await expect(meterRegression(transport, 'http://localhost:19000', 1, { calls: 0, reserved: 0, stopped: false }).fetch(endpoint, large)).rejects.toThrow('Unbounded');
+  expect(sent).toBe(8);
+});

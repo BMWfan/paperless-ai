@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { analyzeContent } from '../../src/server/processing/analyzer.js';
 import { normalizeFieldValue } from '../../src/server/learning/fields.js';
 import { createHarness } from './appHarness.js';
-import { meterRegression } from './modelRegressionBudget.js';
+import { meterRegression, gpt41Confirmation, type ConfirmationBudget } from './modelRegressionBudget.js';
 
 export const amountScopeFixture = JSON.parse(readFileSync(
   new URL('../processing/amount-scope.fixture.json', import.meta.url), 'utf8',
@@ -38,13 +38,16 @@ const importedPdfCases = [
   },
 ];
 
-export async function measureAmountScope(sha: string, key: string, transport = globalThis.fetch, suite: boolean | 'confirmation' = false) {
+export async function measureAmountScope(sha: string, key: string, transport = globalThis.fetch, suite: boolean | 'confirmation' | 'confirmation-gpt41' = false) {
   if (amountScopeFixture.cases.length !== 2) throw new Error('Exactly two amount scopes are required');
   const pair = amountScopeFixture.cases.map((sample) => ({ ...sample, document: amountScopeFixture.document }));
-  const cases = suite === 'confirmation' ? confirmationCases : suite ? [...pair, ...importedPdfCases] : pair;
+  const gpt41 = suite === 'confirmation-gpt41';
+  const shared: ConfirmationBudget | undefined = gpt41 ? { reserved: 0, calls: 0, stopped: false } : undefined;
+  const selectedModel = gpt41 ? gpt41Confirmation.model : model;
+  const cases = suite === 'confirmation' || gpt41 ? confirmationCases : suite ? [...pair, ...importedPdfCases] : pair;
   const harness = await createHarness({
     env: { OPENAI_API_KEY: key },
-    config: { ai: { provider: 'openai', responseTokens: 300 } },
+    config: { ai: { provider: 'openai', responseTokens: gpt41 ? 1000 : 300 } },
   });
   const originalFetch = globalThis.fetch;
   const rows = [];
@@ -53,14 +56,15 @@ export async function measureAmountScope(sha: string, key: string, transport = g
     const field = { id: 10, name: 'Amount', data_type: 'monetary' as const };
     harness.paperless.addCustomField(field.name, field.data_type, null, field.id);
     for (const { document, ...sample } of cases) {
-      const meter = meterRegression(transport, new URL(harness.paperless.url).origin, 1);
+      const meter = meterRegression(transport, new URL(harness.paperless.url).origin, 1, shared);
       globalThis.fetch = meter.fetch;
       let actual: unknown;
       let status = 'unmeasured';
       try {
+        if (shared?.stopped) throw new Error('Shared confirmation budget stopped');
         const processing = { ...harness.ctx.cfg.processing,
           customFields: [{ name: 'Amount', type: 'monetary' as const, currency: 'EUR', description: sample.description }] };
-        const result = await analyzeContent(harness.ctx, document, { feature: 'manual', model, processing });
+        const result = await analyzeContent(harness.ctx, document, { feature: 'manual', model: selectedModel, processing });
         const amounts = result.suggestion.custom_fields.filter(({ field_name }) => field_name.toLowerCase() === 'amount');
         actual = amounts.length === 0 ? null : amounts.length === 1 ? normalizeFieldValue(amounts[0].value, field) : amounts;
         const matches = sample.expected === null ? amounts.length === 0 : actual === sample.expected;
@@ -70,8 +74,8 @@ export async function measureAmountScope(sha: string, key: string, transport = g
       }
       rows.push({ ...sample, ...(suite ? { document } : {}), actual, status, attempts: meter.attempts, budget: meter.totals() });
     }
-    const protocol = suite === 'confirmation' ? 'amount-scope-confirmation-v1' : suite ? 'amount-scope-pdf-v1' : 'amount-scope-pair-v1';
-    return { sha, protocol, model, document: amountScopeFixture.document, rows };
+    const protocol = gpt41 ? gpt41Confirmation.protocol : suite === 'confirmation' ? 'amount-scope-confirmation-v1' : suite ? 'amount-scope-pdf-v1' : 'amount-scope-pair-v1';
+    return { sha, protocol, model: selectedModel, document: amountScopeFixture.document, rows };
   } finally {
     globalThis.fetch = originalFetch;
     await harness.close();
