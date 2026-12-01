@@ -195,3 +195,11 @@ historical score, not a clean measure of two pure-model failures. Fix the
 measurement contract before proposing a production currency change.
 
 The offline v2 contract is now integrated via [PR #65](https://github.com/BMWfan/paperless-ai/pull/65) on main `c2274851f59d3dd477b21f859d5cdc26150d6017`. These archived v1 bytes and scores remain historical evidence. No live v2 measurement or new quality improvement has been established.
+
+## Prepared live V2 profile
+
+[Owner-gated currency diagnostic v2](live-currency-v2.md) describes the optional
+`currency-stages-v2` mode, bounded raw source capture and offline audit. The
+existing protected manual workflow and one newly approved EUR 0.10 maximum
+remain mandatory; implementing this mode does not dispatch it or authorize its
+merge. Original profiles and historical results are not reinterpreted.
