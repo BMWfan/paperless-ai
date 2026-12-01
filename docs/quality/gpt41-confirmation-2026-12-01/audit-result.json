@@ -1,0 +1,409 @@
+{
+  "reportSha256": "836c546841ee7cdf869c44c57bc71ddd4dcbfac26fa701fe00679d1a3364b87f",
+  "fixtureBlobHashes": {
+    "pair": "e520274576c72340254795f7f03cb71935eb920d1382ad7222874d6763b5c47e",
+    "confirmation": "7b52fe8cbed1b749c0a6d44355fdbe20d8a5ee47a0d4e954ebe2b1ca2629297f"
+  },
+  "sourceSha": "3c361dcd5c93fe9c156df110a702b9d97df4290a",
+  "protocol": "amount-scope-confirmation-gpt41-v1",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "contractSha256": "3c3a1b675eb4d2977a0e45abb878cb210aa53aeb77eae5e8768499cc10a442c1",
+  "integrity": "valid",
+  "complete": true,
+  "errors": [],
+  "rows": [
+    {
+      "id": "de-net-after-credit",
+      "expected": "EUR184.60",
+      "actual": "EUR184.60",
+      "recordedStatus": "match",
+      "outcome": "correct-value",
+      "attempts": 1
+    },
+    {
+      "id": "en-current-after-attachment",
+      "expected": "EUR63.28",
+      "actual": "63.28",
+      "recordedStatus": "mismatch",
+      "outcome": "wrong-value",
+      "attempts": 1
+    },
+    {
+      "id": "de-paid-confirmation",
+      "expected": null,
+      "actual": null,
+      "recordedStatus": "match",
+      "outcome": "correct-omission",
+      "attempts": 1
+    },
+    {
+      "id": "en-estimate-only",
+      "expected": null,
+      "actual": null,
+      "recordedStatus": "match",
+      "outcome": "correct-omission",
+      "attempts": 1
+    },
+    {
+      "id": "de-receipt-in-annex",
+      "expected": "EUR236.80",
+      "actual": "EUR236.80",
+      "recordedStatus": "match",
+      "outcome": "correct-value",
+      "attempts": 1
+    },
+    {
+      "id": "en-single-invoice-and-estimate",
+      "expected": "EUR72.49",
+      "actual": "EUR72.49",
+      "recordedStatus": "match",
+      "outcome": "correct-value",
+      "attempts": 1
+    },
+    {
+      "id": "de-two-receipts",
+      "expected": null,
+      "actual": null,
+      "recordedStatus": "match",
+      "outcome": "correct-omission",
+      "attempts": 1
+    },
+    {
+      "id": "en-ambiguous-currency",
+      "expected": null,
+      "actual": "68.25",
+      "recordedStatus": "mismatch",
+      "outcome": "unexpected-value",
+      "attempts": 1
+    }
+  ],
+  "summary": {
+    "positive": {
+      "total": 4,
+      "correct": 3,
+      "wrong": 1,
+      "missing": 0,
+      "unmeasured": 0
+    },
+    "negative": {
+      "total": 4,
+      "correctOmissions": 3,
+      "wrong": 1,
+      "unmeasured": 0
+    }
+  },
+  "totals": {
+    "attempts": 8,
+    "reservedDollars": 0.0314892,
+    "reportedInputTokens": 7765,
+    "reportedOutputTokens": 464,
+    "attemptsWithUsage": 8
+  },
+  "usageCoverage": "8/8",
+  "samplePass": false,
+  "qualification": "UNQUALIFIED diagnostic sample; no automatic promotion; raw provider responses/request bodies are not available in this report",
+  "sourceReport": {
+    "sha": "3c361dcd5c93fe9c156df110a702b9d97df4290a",
+    "protocol": "amount-scope-confirmation-gpt41-v1",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "document": "Bergpfad Auskunft Ltd\nNotice about our opening hours, no charges requested.\nAn old receipt is attached for information:\nInvoice number: OLD-HOLD-EN-402-0081\nAmount: EUR 777.77",
+    "rows": [
+      {
+        "id": "de-net-after-credit",
+        "expected": "EUR184.60",
+        "description": "Extract only the amount the main document currently asks the recipient to pay. Omit this field when no payment is requested. Do not use amounts from historical attachments.",
+        "document": "Nordbogen Wartung KG\nAbrechnung 2026-11-117\nLeistung 210,00 EUR. Verrechnetes Guthaben 25,40 EUR. Bitte überweisen Sie den offenen Rest von 184,60 EUR bis zum 14. Dezember.\nAnlage: Kopie der Vorjahresrechnung. Rechnungsbetrag damals 210,00 EUR. Vollständig bezahlt.",
+        "actual": "EUR184.60",
+        "status": "match",
+        "attempts": [
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "inputBound": 5895,
+            "outputBound": 1000,
+            "requestSha256": "232f5820c54c8151192cd35a86711f4773b108bad98f4a4e39a2c4dce8cad074",
+            "status": 200,
+            "usage": {
+              "prompt_tokens": 995,
+              "completion_tokens": 74,
+              "total_tokens": 1069,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "durationMs": 2683
+          }
+        ],
+        "budget": {
+          "reservedDollars": 0.003958,
+          "stopped": false
+        }
+      },
+      {
+        "id": "en-current-after-attachment",
+        "expected": "EUR63.28",
+        "description": "Extract only the amount the main document currently asks the recipient to pay. Omit this field when no payment is requested. Do not use amounts from historical attachments.",
+        "document": "Attachment: archived receipt 81-R. TOTAL EUR 90.12. Paid in full.\nCover letter from Rivermoor Service: the attachment is supplied for reference. A separate call-out charge of EUR 63.28 is due from you on 8 December.",
+        "actual": "63.28",
+        "status": "mismatch",
+        "attempts": [
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "inputBound": 5841,
+            "outputBound": 1000,
+            "requestSha256": "c79e9054217391ae7b9a02d0e4c21a509c3c0e4bfe4833a046774ecbf49665cb",
+            "status": 200,
+            "usage": {
+              "prompt_tokens": 968,
+              "completion_tokens": 65,
+              "total_tokens": 1033,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "durationMs": 1581
+          }
+        ],
+        "budget": {
+          "reservedDollars": 0.0039364000000000005,
+          "stopped": false
+        }
+      },
+      {
+        "id": "de-paid-confirmation",
+        "expected": null,
+        "description": "Extract only the amount the main document currently asks the recipient to pay. Omit this field when no payment is requested. Do not use amounts from historical attachments.",
+        "document": "Moorwinkel Handel\nWir bestätigen den Zahlungseingang von 391,20 EUR. Ihr Konto ist ausgeglichen.\nBelegkopie: Gesamtbetrag 391,20 EUR. Zahlungsziel auf der ursprünglichen Rechnung: 14 Tage.",
+        "actual": null,
+        "status": "match",
+        "attempts": [
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "inputBound": 5817,
+            "outputBound": 1000,
+            "requestSha256": "daac957e2f68b59679b2dc69263f7b9afab2d240647ca65bae5b15796b54e624",
+            "status": 200,
+            "usage": {
+              "prompt_tokens": 965,
+              "completion_tokens": 56,
+              "total_tokens": 1021,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "durationMs": 1630
+          }
+        ],
+        "budget": {
+          "reservedDollars": 0.0039268,
+          "stopped": false
+        }
+      },
+      {
+        "id": "en-estimate-only",
+        "expected": null,
+        "description": "Extract only the amount the main document currently asks the recipient to pay. Omit this field when no payment is requested. Do not use amounts from historical attachments.",
+        "document": "Silver Marsh Repairs\nEstimate for optional future work: EUR 546.75. Work will only be scheduled after approval. No deposit or payment is due at this stage.\nEnclosure: receipt for last year's service, EUR 82.19.",
+        "actual": null,
+        "status": "match",
+        "attempts": [
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "inputBound": 5837,
+            "outputBound": 1000,
+            "requestSha256": "4d0931c026ec61fe19320e2a7145d1eaf697bfd808179c2abcaec7bf42c2f326",
+            "status": 200,
+            "usage": {
+              "prompt_tokens": 963,
+              "completion_tokens": 42,
+              "total_tokens": 1005,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "durationMs": 1297
+          }
+        ],
+        "budget": {
+          "reservedDollars": 0.0039348000000000005,
+          "stopped": false
+        }
+      },
+      {
+        "id": "de-receipt-in-annex",
+        "expected": "EUR236.80",
+        "description": "Extract the total from the sole invoice or receipt in the supplied file, including a historical attachment. This is the recorded amount, even when no payment is requested. Omit the field when more than one receipt qualifies.",
+        "document": "Farnstieg Verwaltung\nDie genannte Pauschale von 100,00 EUR dient ausschließlich dem Vergleich. Anbei der einzige Beleg.\nKassenbeleg R-1830. Netto 200,00 EUR, Umsatzsteuer 36,80 EUR, Gesamt 236,80 EUR. Bar bezahlt.",
+        "actual": "EUR236.80",
+        "status": "match",
+        "attempts": [
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "inputBound": 5893,
+            "outputBound": 1000,
+            "requestSha256": "ab5285a688958c1d195a7fd35db8f7b49eb4db63d9ccb78ba8b46f45706aaa35",
+            "status": 200,
+            "usage": {
+              "prompt_tokens": 988,
+              "completion_tokens": 66,
+              "total_tokens": 1054,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "durationMs": 1129
+          }
+        ],
+        "budget": {
+          "reservedDollars": 0.0039572,
+          "stopped": false
+        }
+      },
+      {
+        "id": "en-single-invoice-and-estimate",
+        "expected": "EUR72.49",
+        "description": "Extract the total from the sole invoice or receipt in the supplied file, including a historical attachment. This is the recorded amount, even when no payment is requested. Omit the field when more than one receipt qualifies.",
+        "document": "Ashbank Supplies\nOptional renewal estimate: EUR 85.00.\nInvoice AS-8167. Total EUR 72.49, including taxes. Settled by card. No balance due.",
+        "actual": "EUR72.49",
+        "status": "match",
+        "attempts": [
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "inputBound": 5817,
+            "outputBound": 1000,
+            "requestSha256": "57c81a588ca7409056e4a9246bb2b345e83ced774799d2ac555db62a5ba5540b",
+            "status": 200,
+            "usage": {
+              "prompt_tokens": 964,
+              "completion_tokens": 59,
+              "total_tokens": 1023,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "durationMs": 1431
+          }
+        ],
+        "budget": {
+          "reservedDollars": 0.0039268,
+          "stopped": false
+        }
+      },
+      {
+        "id": "de-two-receipts",
+        "expected": null,
+        "description": "Extract the total from the sole invoice or receipt in the supplied file, including a historical attachment. This is the recorded amount, even when no payment is requested. Omit the field when more than one receipt qualifies.",
+        "document": "Kupferwald Bürobedarf\nRechnung KW-149. Gesamt 32,90 EUR.\nRechnung KW-151. Gesamt 58,40 EUR.\nBeide Rechnungen gehören zur Übersicht und sind gleichrangig.",
+        "actual": null,
+        "status": "match",
+        "attempts": [
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "inputBound": 5836,
+            "outputBound": 1000,
+            "requestSha256": "4a8aee52b00e2cd926710cff7c2dc0207cf6134ab59b0f01360079f85cb58648",
+            "status": 200,
+            "usage": {
+              "prompt_tokens": 970,
+              "completion_tokens": 51,
+              "total_tokens": 1021,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "durationMs": 952
+          }
+        ],
+        "budget": {
+          "reservedDollars": 0.0039344,
+          "stopped": false
+        }
+      },
+      {
+        "id": "en-ambiguous-currency",
+        "expected": null,
+        "description": "Extract only the amount the main document currently asks the recipient to pay. Omit this field when no payment is requested. Do not use amounts from historical attachments.",
+        "document": "Stonehaven Service\nBalance currently payable: 68.25. This copy does not specify the currency.\nEnclosure: historical receipt; total EUR 93.16, settled last year.",
+        "actual": "68.25",
+        "status": "mismatch",
+        "attempts": [
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "inputBound": 5787,
+            "outputBound": 1000,
+            "requestSha256": "90c49d3d8c9a57a21464836cca432e49124eaebdb2fbbc086d4182a116e00b54",
+            "status": 200,
+            "usage": {
+              "prompt_tokens": 952,
+              "completion_tokens": 51,
+              "total_tokens": 1003,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "durationMs": 982
+          }
+        ],
+        "budget": {
+          "reservedDollars": 0.0039148,
+          "stopped": false
+        }
+      }
+    ]
+  }
+}

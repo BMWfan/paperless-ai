@@ -1,0 +1,34 @@
+{
+  "sourceSha": "3c361dcd5c93fe9c156df110a702b9d97df4290a",
+  "reportSha256": "836c546841ee7cdf869c44c57bc71ddd4dcbfac26fa701fe00679d1a3364b87f",
+  "mode": "offline-normalized-value-replay-no-inference-no-writer-call",
+  "cases": [
+    {
+      "id": "en-current-after-attachment",
+      "expected": "EUR63.28",
+      "recordedNormalizedActual": "63.28",
+      "sharedNormalizer": "63.28",
+      "automaticWriterConfiguredEUR": "EUR63.28",
+      "automaticWriterNoDefault": "63.28",
+      "nativeDefaultCHF": "CHF63.28",
+      "promptMonetaryInstruction": [
+        "- \"Amount\": amount as decimal number with \".\" as decimal separator and no grouping separators; retain the actual three-letter currency code if stated, never change it to a default (default currency EUR, only when the document does not state one) – Extract only the amount the main document currently asks the recipient to pay. Omit this field when no payment is requested. Do not use amounts from historical attachments."
+      ]
+    },
+    {
+      "id": "en-ambiguous-currency",
+      "expected": null,
+      "recordedNormalizedActual": "68.25",
+      "sharedNormalizer": "68.25",
+      "automaticWriterConfiguredEUR": "EUR68.25",
+      "automaticWriterNoDefault": "68.25",
+      "nativeDefaultCHF": "CHF68.25",
+      "promptMonetaryInstruction": [
+        "- \"Amount\": amount as decimal number with \".\" as decimal separator and no grouping separators; retain the actual three-letter currency code if stated, never change it to a default (default currency EUR, only when the document does not state one) – Extract only the amount the main document currently asks the recipient to pay. Omit this field when no payment is requested. Do not use amounts from historical attachments."
+      ]
+    }
+  ],
+  "rawProviderAnswersAvailable": false,
+  "externalRequests": 0,
+  "patches": 0
+}
