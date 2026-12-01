@@ -175,3 +175,15 @@ it('derives mandatory stops from raw source evidence instead of trusting forged 
     expect(audit.errors.join(' ')).toContain('attempt-after-shared-stop');
   }
 });
+
+it('keeps failure envelopes auditable without leftover measured stages', async () => {
+  const good={message:{content:'{"custom_fields":[{"field_name":"Amount","value":"EUR63.28"}]}'},finish_reason:'stop'};
+  for(const choices of [[good,good],[{...good,finish_reason:'content_filter'}]]){
+    const t=transport((_,body)=>Response.json({model:body.model,choices,usage:{prompt_tokens:200,completion_tokens:20,total_tokens:220}}));
+    const report=serialize(await measureLiveCurrency(sha,key,t.fetch));
+    expect(t.calls()).toBe(1);
+    expect(report.rows[0]).toMatchObject({status:'budget-or-contract-stop',outcome:'unmeasured',analyzerSuggestions:[],sharedNormalized:[],applicationConverted:[]});
+    expect(report.rows[0].captures[0].responseComplete).toBe(true);
+    expect(auditLiveCurrency(report,source)).toMatchObject({integrity:'valid',samplePass:false});
+  }
+});

@@ -100,7 +100,11 @@ export async function measureLiveCurrency(sha: string, key: string, providedTran
         if (!Array.isArray(response.choices) || response.choices.length !== 1 || response.choices[0]?.finish_reason !== 'stop' || typeof response.choices[0]?.message?.content !== 'string') throw new Error('Unsupported or incomplete provider answer');
         const answer = extractJsonObject(response.choices[0].message.content);
         evaluation = scoreCurrencyAnswer(answer, stages, sample.expected); status = 'measured';
-      } catch { shared.stopped = true; status = 'budget-or-contract-stop'; }
+      } catch {
+        shared.stopped = true; status = 'budget-or-contract-stop';
+        stages = { analyzerSuggestions: [], sharedNormalized: [], applicationConverted: [] };
+        evaluation = { outcome: 'unmeasured' };
+      }
       report.rows.push({ case: sample, contract, status, ...stages, ...evaluation, attempts: meter.attempts, captures, budget: meter.totals() });
       report.budget = { reservedDollars: shared.reserved, attempts: shared.calls, stopped: shared.stopped };
     }

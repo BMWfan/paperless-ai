@@ -37,6 +37,17 @@ it('replays the bounded CLI using only pinned offline modules, recovers source b
     expect(audit.sourceReportBase64Chunks.every((c: string) => c.length <= 4096)).toBe(true);
     expect(Buffer.from(audit.sourceReportBase64Chunks.join(''),'base64').toString('utf8')).toBe(raw);
     expect(audit.reportSha256).toBe(createHash('sha256').update(raw).digest('hex'));
+    const failed = await measureLiveCurrency(sha,'synthetic-only-cli-key',async(input,init)=>{
+      if(String(input)!==endpoint)return local(input,init);
+      const body=JSON.parse(String(init?.body));
+      const choice={message:{content:'{"custom_fields":[{"field_name":"Amount","value":"EUR63.28"}]}'},finish_reason:'stop'};
+      return Response.json({model:body.model,choices:[choice,choice],usage:{prompt_tokens:200,completion_tokens:20,total_tokens:220}});
+    });
+    const failedRaw=JSON.stringify(failed,null,2)+'\n';writeFileSync(path,failedRaw);
+    const partial=run();expect(partial.status,partial.stderr).toBe(1);
+    const partialAudit=JSON.parse(partial.stdout);expect(partialAudit.integrity).toBe('valid');
+    expect(Buffer.from(partialAudit.sourceReportBase64Chunks.join(''),'base64').toString('utf8')).toBe(failedRaw);
+    writeFileSync(path,raw);
     report.rows[0].applicationConverted=['EUR999.00'];writeFileSync(path,JSON.stringify(report));
     const invalid=run();expect(invalid.status).toBe(2);expect(JSON.parse(invalid.stdout)).not.toHaveProperty('sourceReportBase64Chunks');
     writeFileSync(path,raw);report.rows[0].applicationConverted=['EUR63.28'];
