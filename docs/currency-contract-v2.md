@@ -34,7 +34,9 @@ The eight new cases in `currency-contract-v2.fixture.json` use explicit policies
 
 Scoring is explicitly `application-conversion-projection`. The lower normalized
 value remains separately visible; no retroactive re-scoring of old results.
-Unknown/malformed source field shapes are not correct omissions. This v2
+Unknown/malformed source field shapes and discarded null/array/placeholder
+proposals are not correct omissions. Field names are trimmed and case-folded
+before checking for duplicate source proposals. This v2
 synthetic-answer contract grades canonical `custom_fields` arrays, not every
 legacy provider alias. Duplicate source proposals are recorded and rejected
 for grading even if the existing analyzer deduplicates field names. Missing,

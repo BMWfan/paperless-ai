@@ -95,3 +95,16 @@ it('does not count malformed source field shapes as successful omissions', async
   const report = await replayCurrencyContract(sha, data);
   expect(report.rows[6]).toMatchObject({ sourceShapeValid: false, outcome: 'invalid-value', analyzerSuggestions: [] });
 }, 30_000);
+
+
+it('never rewards discarded null/array/placeholder proposals or whitespace-obscured duplicates', async () => {
+  const data: Record<string, unknown> = answers();
+  data['strict-no-currency'] = { custom_fields: [{ field_name: 'Amount', value: null }] };
+  data['strict-historical-currency'] = { custom_fields: [{ field_name: 'Amount', value: [] }] };
+  data['strict-no-payment'] = { custom_fields: [{ field_name: 'Amount', value: 'fill in the value' }] };
+  data['strict-current-eur'] = { custom_fields: [{ field_name: 'Amount', value: 'EUR63.28' }, { field_name: ' amount ', value: 'EUR90.12' }] };
+  const report = await replayCurrencyContract(sha, data);
+  expect(report.rows.slice(4, 7).map(r => r.outcome)).toEqual(['invalid-value', 'invalid-value', 'invalid-value']);
+  expect(report.rows[3]).toMatchObject({ outcome: 'multiple-proposals' });
+  expect(report.rows[3].analyzerSuggestions).toHaveLength(1);
+}, 30_000);

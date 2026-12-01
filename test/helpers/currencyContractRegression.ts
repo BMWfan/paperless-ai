@@ -100,10 +100,12 @@ export async function replayCurrencyContract(sha: string, answers: Record<string
       const sourceShapeValid = Array.isArray(raw?.custom_fields) && raw.custom_fields.every(v =>
         v && typeof v === 'object' && typeof v.field_name === 'string' && Object.hasOwn(v, 'value'));
       const rawAmounts = Array.isArray(raw?.custom_fields)
-        ? raw.custom_fields.filter(v => v && typeof v === 'object' && typeof v.field_name === 'string' && v.field_name.toLowerCase() === 'amount') : [];
+        ? raw.custom_fields.filter(v => v && typeof v === 'object' && typeof v.field_name === 'string' && v.field_name.trim().toLowerCase() === 'amount') : [];
       const multiple = rawAmounts.length > 1 || stages.analyzerSuggestions.length > 1;
       const converted = stages.applicationConverted;
-      const invalid = !sourceShapeValid || (stages.analyzerSuggestions.length > 0 && converted.some(v => v === null));
+      const invalidSourceValue = rawAmounts.some(v => !(typeof v.value === 'string' || (typeof v.value === 'number' && Number.isFinite(v.value))));
+      const droppedProposal = rawAmounts.length > 0 && stages.analyzerSuggestions.length === 0;
+      const invalid = !sourceShapeValid || invalidSourceValue || droppedProposal || (stages.analyzerSuggestions.length > 0 && converted.some(v => v === null));
       const outcome = multiple ? 'multiple-proposals' : invalid ? 'invalid-value'
         : sample.expected === null ? (converted.length === 0 ? 'correct-omission' : 'unexpected-value')
           : converted.length === 0 ? 'missing-value' : converted[0] === sample.expected ? 'correct-value' : 'wrong-value';
