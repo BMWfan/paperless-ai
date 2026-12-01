@@ -78,3 +78,42 @@ that comparison. Avoid globally rejecting existing currency-free monetary
 values or changing user's field definitions without compatibility evidence.
 Use stored answers for replay; any new inference needs separate authorization.
 Issue #20 and EPIC #12 remain open for broader semantic quality.
+
+## Follow-up contract check (offline, 1 December 2026)
+
+[Normalized-value replay](currency-contract-analysis.json) adds an important
+qualification to the initial interpretation above. This diagnostic calls only
+`normalizeFieldValue`, `convertCustomFieldValue`, and the prompt builder; it
+makes no model requests, native PATCH or actual writer calls. It does not
+recover raw provider responses or recalculate the frozen report scores.
+
+1. The measurement harness uses the lower-level shared normalizer, not the
+   complete application conversion path. Replaying recorded `63.28` through
+   `convertCustomFieldValue(field, value, 'EUR')` yields `EUR63.28`, matching
+   the positive case's expected writer representation. With no fallback it
+   remains `63.28`; native default CHF overrides configured EUR. This shows a
+   difference in conversion contracts, not proof of an incorrect numeric
+   extraction or proof of the original raw model output.
+2. The actual generated prompt explicitly permits default currency EUR when
+   the document does not state one. The currency-ambiguous fixture instead
+   expects omission. The converter likewise projects its recorded `68.25` to
+   `EUR68.25`. That frozen expectation tests a stricter abstention policy than
+   the configured default behavior communicates. The test did not explicitly
+   say to abstain when the currency is unknown. Its source-role instruction
+   forbids historical attachment amounts, but does not resolve default versus
+   strict currency policy.
+
+Therefore **6/8 remains the original diagnostic score**, but it must not be
+presented as two established pure-model failures or as general model accuracy.
+Neither silently re-score it as 7/8 nor patch production/default currency rules
+based only on this sample. There was no native serializer or actual PATCH in
+this replay; API acceptance is not established by calling the converter.
+
+Next proposed fix is to the measurement contract first: separately record
+analyzer suggestions, shared normalization and projected application conversion;
+use explicit, separate default-currency and strict-abstention scenarios, and
+never describe a converted value as a raw model answer. Tests can use fixed
+synthetic transport responses and the preserved values without inference.
+Any new scoring protocol/source fixtures must be versioned separately, old
+reports immutable, and runtime defaults unchanged. Fresh measured model quality
+would still require a separately authorized measurement after that fix.

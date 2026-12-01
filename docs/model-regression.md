@@ -179,3 +179,9 @@ model if the snapshot is unavailable.
 record the single approved run 46591642032: eight measured cases, six matches,
 two currency-related mismatches, no unmeasured cases. Integrity valid; exit 1
 is the expected negative-quality result. No automatic rerun or promotion.
+
+The follow-up offline [currency-contract analysis](quality/gpt41-confirmation-2026-12-01/README.md#follow-up-contract-check-offline-1-december-2026)
+finds a lower-normalizer versus application-converter mismatch and a configured
+currency-default versus omission-expectation conflict. Keep 6/8 as its frozen
+historical score, not a clean measure of two pure-model failures. Fix the
+measurement contract before proposing a production currency change.
