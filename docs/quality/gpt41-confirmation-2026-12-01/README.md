@@ -68,7 +68,7 @@ Expected exit 1, integrity valid, six matches. The source commit and frozen
 fixture Git objects must already exist locally; the auditor never fetches.
 The diagnostic does not exercise a writer or qualify unattended extraction.
 
-## Next bounded investigation, before any implementation
+## Historical offline investigation proposal (completed before PR #65)
 
 Keep these bytes and scores frozen. Reproduce the currency-free normalization
 and preview/write contracts offline with existing synthetic values; distinguish
@@ -109,7 +109,7 @@ Neither silently re-score it as 7/8 nor patch production/default currency rules
 based only on this sample. There was no native serializer or actual PATCH in
 this replay; API acceptance is not established by calling the converter.
 
-Next proposed fix is to the measurement contract first: separately record
+The offline fix subsequently implemented in PR #65 targeted the measurement contract first: separately record
 analyzer suggestions, shared normalization and projected application conversion;
 use explicit, separate default-currency and strict-abstention scenarios, and
 never describe a converted value as a raw model answer. Tests can use fixed
@@ -117,3 +117,15 @@ synthetic transport responses and the preserved values without inference.
 Any new scoring protocol/source fixtures must be versioned separately, old
 reports immutable, and runtime defaults unchanged. Fresh measured model quality
 would still require a separately authorized measurement after that fix.
+
+## Current status after offline contract correction
+
+[PR #65](https://github.com/BMWfan/paperless-ai/pull/65) integrated the separate,
+synthetic-only currency contract v2 on main `c2274851f59d3dd477b21f859d5cdc26150d6017`.
+The preceding next-step paragraphs are dated analysis, now addressed by that
+offline development tool. It records source/analyzer/normalization/application
+projection layers and separates default/strict policies. Its supplied answers
+are not a new real-model measurement. The next live profile, source-response
+capture/auditor and one new capped run still need their own owner-approved
+scope and cost gate; do not dispatch the historical v1 workflow to claim v2
+accuracy. This evidence PR changes only documentation/data; no writer or model.
