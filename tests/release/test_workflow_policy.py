@@ -77,6 +77,19 @@ class WorkflowPolicy(unittest.TestCase):
         self.assertEqual(len(secret_steps), 1)
         self.assertEqual(secret_steps[0]['run'], 'node --import tsx test/helpers/runModelRegression.ts')
 
+    def test_gpt41_confirmation_keeps_protection_and_read_only_archiving(self):
+        doc = workflow('model-regression.yml')
+        self.assertIn('amount-scope-confirmation-gpt41', doc['on']['workflow_dispatch']['inputs']['mode']['options'])
+        job = doc['jobs']['measure']
+        self.assertIn('github.run_attempt == 1', job['if'])
+        self.assertIn('MODEL_REGRESSION_APPROVED_SHA', str(job['steps'][0]))
+        uploads = [s for s in job['steps'] if 'upload-artifact' in s.get('uses', '')]
+        self.assertTrue(all(s['with']['retention-days'] == '90' for s in uploads))
+        audit = next(s for s in job['steps'] if 'audit-amount-report.mjs' in s.get('run', ''))
+        self.assertIn('always()', audit['if'])
+        self.assertIn('--gpt41', audit['run'])
+        self.assertNotIn('secrets.', str(audit))
+
     def test_discord_removed_and_main_is_actually_tested(self):
         self.assertFalse((ROOT / '.github/workflows/release-to-discord.yml').exists())
         self.assertIn('main', workflow('learning-e2e.yml')['on']['push']['branches'])

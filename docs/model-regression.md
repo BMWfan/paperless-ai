@@ -113,3 +113,62 @@ A real archived report still has to be supplied for its actual outcome to be
 audited; no new inference is authorized or needed. No workflow, permission,
 application, writer or schema changes are made. Revert the audit
 helper/CLI/tests and this section to roll back the development tool.
+## Bounded GPT-4.1-mini confirmation (SPEC #20, 1 December 2026)
+
+Owner approved this separate measurement plan and a maximum EUR 0.10 for one
+manual execution. Branch `test/issue20-gpt41-confirmation` adds mode
+`amount-scope-confirmation-gpt41`, snapshot `gpt-4.1-mini-2025-04-14`, protocol
+`amount-scope-confirmation-gpt41-v1`. The same eight frozen synthetic cases
+(four values, four required omissions) exercise the real analyzer without a
+writer or production/Azure access. This is a new measurement, not recovery of
+the expired November report, and not a general accuracy qualification.
+
+The fixed profile permits eight HTTP attempts in total and one per case, input
+reservation <=10,000 tokens and output <=1,000 per attempt, with a shared USD
+0.05 reservation cap. Failed attempts retain their reservation. A rejected
+retry, model/usage mismatch or reservation failure stops all further model
+requests. At the documented price ceilings of USD 0.40/1M input and 1.60/1M
+output, the eight-call worst case reserves USD 0.0448. Recheck pricing before
+execution and refuse if effective EUR/USD including charges exceeds 4/3.
+Free token eligibility is not assumed to be a billing guarantee.
+
+Use the existing protected `model-regression` environment, exact reviewed SHA,
+manual dispatch and test-key binding. Live policy read on 1 December permits
+only `main`; executing this new mode therefore requires the separately
+approved merge first. Do not expand its branch policy to run the feature branch. Its approved SHA must be configured by
+the authorized environment owner after code review. No access or protection
+changes, retries or second measurement are authorized. Do not select the
+legacy GPT-5.4-mini mode or baseline (which uses multiple models).
+
+The existing workflow retains source JSON and audit output for 90 days. The
+new offline audit contract is explicitly selected; the old GPT-5.4-mini
+contract remains unchanged. Validated synthetic report contents and hashes
+are exposed with the audit in job logs so the agent can retrieve them through
+the GitHub connector, even if archive download is unavailable:
+
+```sh
+node --import tsx scripts/audit-amount-report.mjs model-regression-report.json \
+  --source-sha <exact-measurement-SHA> --gpt41
+```
+
+This explicit flag also emits the source report, including synthetic document
+text and normalized suggestions, when integrity checks pass. Use only the
+synthetic confirmation report, never private documents. Missing/raw provider
+responses remain unavailable. Positive values and correct omissions are
+reported separately, along with wrong/unmeasured cases and actual usage.
+Exit 1 retains a failing sample; exit 2 refuses invalid data. No outcome is
+silently dropped. A failed measurement step still attempts report upload and
+offline audit. Artifact retention is temporary: after the single run, retrieve,
+hash/read back and commit the original report and audited results as versioned
+evidence in this draft PR before considering the work complete. Until that is
+done, no permanently archived result or measured accuracy is claimed.
+
+Rollback removes this optional test mode and its workflow/docs/tests; old
+protocols/history, application behavior, learning and stored documents remain.
+Merge, release and deployment remain separately approved actions.
+
+Pricing and snapshot checked against the official OpenAI model page on
+1 December 2026: USD 0.40/1M input and USD 1.60/1M output.
+[Deprecations](https://developers.openai.com/api/docs/deprecations) lists this
+snapshot for shutdown on 14 January 2027; do not silently substitute another
+model if the snapshot is unavailable.

@@ -15,6 +15,7 @@ on:
           - amount-scope
           - amount-scope-pdf
           - amount-scope-confirmation
+          - amount-scope-confirmation-gpt41
 
 permissions:
   contents: read
@@ -57,4 +58,18 @@ jobs:
           name: model-regression-${{ github.sha }}
           path: model-regression-report.json
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 90
+      - name: Validate and expose synthetic GPT41 report for durable archiving
+        if: always() && inputs.mode == 'amount-scope-confirmation-gpt41'
+        env:
+          REPORT_SHA: ${{ github.sha }}
+        run: |
+          set -o pipefail
+          node --import tsx scripts/audit-amount-report.mjs model-regression-report.json --source-sha "$REPORT_SHA" --gpt41 | tee model-regression-audit.json
+      - uses: actions/upload-artifact@v7.0.2
+        if: always() && inputs.mode == 'amount-scope-confirmation-gpt41'
+        with:
+          name: model-regression-audit-${{ github.sha }}
+          path: model-regression-audit.json
+          if-no-files-found: error
+          retention-days: 90

@@ -3,16 +3,16 @@ import { createHash } from 'node:crypto';
 
 type Obj = Record<string, unknown>;
 export interface AmountAuditCase { id: string; document: string; description: string; expected: string | null }
-export interface AmountAuditContract { sha: string; document: string; cases: AmountAuditCase[] }
+export interface AmountAuditContract { sha: string; document: string; cases: AmountAuditCase[]; profile?: 'gpt41' }
 const object = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
 const integer = (v: unknown, min: number, max: number): v is number => Number.isSafeInteger(v) && Number(v) >= min && Number(v) <= max;
 const money = (v: unknown): v is string => typeof v === 'string' && /^(?:[A-Z]{3})?-?\d{1,10}\.\d{2}$/.test(v);
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
-const model = 'gpt-5.4-mini-2026-03-17';
-const protocol = 'amount-scope-confirmation-v1';
+const legacyModel = 'gpt-5.4-mini-2026-03-17';
+const legacyProtocol = 'amount-scope-confirmation-v1';
 
 /** Build only the existing eight-case v1 contract, not a new scoring protocol. */
-export function confirmationContract(sha: string, pair: unknown, confirmation: unknown): AmountAuditContract {
+export function confirmationContract(sha: string, pair: unknown, confirmation: unknown, profile?: 'gpt41'): AmountAuditContract {
   if (!/^[a-f0-9]{40}$/.test(sha) || !object(pair) || typeof pair.document !== 'string' || !Array.isArray(pair.cases) || pair.cases.length !== 2 ||
       !pair.cases.every(c => object(c) && typeof c.description === 'string') || !Array.isArray(confirmation) || confirmation.length !== 8) {
     throw new Error('Expected the frozen eight-case confirmation-v1 fixture and exact source SHA');
@@ -25,7 +25,7 @@ export function confirmationContract(sha: string, pair: unknown, confirmation: u
       description: scopes[c.scope].description + (c.scope === 1 ? ' Omit the field when more than one receipt qualifies.' : '') };
   });
   if (new Set(cases.map(c => c.id)).size !== 8 || cases.filter(c => c.expected !== null).length !== 4) throw new Error('Invalid frozen confirmation case set');
-  return { sha, document: pair.document, cases };
+  return { sha, document: pair.document, cases, ...(profile ? { profile } : {}) };
 }
 
 export interface AmountAuditRow {
@@ -38,6 +38,9 @@ export interface AmountAuditRow {
 }
 
 export function auditAmountReport(input: unknown, contract: AmountAuditContract) {
+  const gpt41 = contract.profile === 'gpt41';
+  const model = gpt41 ? 'gpt-4.1-mini-2025-04-14' : legacyModel;
+  const protocol = gpt41 ? 'amount-scope-confirmation-gpt41-v1' : legacyProtocol;
   const errors: string[] = [];
   const rows: AmountAuditRow[] = [];
   const totals = { attempts: 0, reservedDollars: 0, reportedInputTokens: 0, reportedOutputTokens: 0, attemptsWithUsage: 0 };
@@ -68,10 +71,10 @@ export function auditAmountReport(input: unknown, contract: AmountAuditContract)
     for (const a of attempts) {
       totals.attempts++;
       if (!object(a)) { fail('invalid-attempt'); continue; }
-      const bounds = integer(a.inputBound, 1, 10_000) && integer(a.outputBound, 1, 300);
+      const bounds = integer(a.inputBound, 1, 10_000) && integer(a.outputBound, 1, gpt41 ? 1000 : 300);
       if (!bounds || a.model !== model || typeof a.requestSha256 !== 'string' || !/^[0-9a-f]{64}$/.test(a.requestSha256) || !integer(a.durationMs, 0, Number.MAX_SAFE_INTEGER) ||
           (a.status !== undefined && !integer(a.status, 100, 599))) fail('invalid-attempt');
-      if (bounds) reserved += (Number(a.inputBound) * 0.75 + Number(a.outputBound) * 4.5) / 1_000_000;
+      if (bounds) reserved += (Number(a.inputBound) * (gpt41 ? 0.40 : 0.75) + Number(a.outputBound) * (gpt41 ? 1.60 : 4.5)) / 1_000_000;
       const usage = a.usage;
       const validUsage = object(usage) && integer(usage.prompt_tokens, 0, Number(a.inputBound)) && integer(usage.completion_tokens, 0, Number(a.outputBound));
       if (measured && (!integer(a.status, 200, 299) || !validUsage)) fail('unreconciled-measured-attempt');
@@ -105,6 +108,7 @@ export function auditAmountReport(input: unknown, contract: AmountAuditContract)
     rows.push({ id: expected.id, expected: expected.expected, ...(actual === null || money(actual) ? { actual } : {}),
       recordedStatus: validStatus ? String(row.status) : undefined, outcome, attempts: attempts.length });
   }
+  if (gpt41 && (totals.attempts > 8 || totals.reservedDollars > 0.05 + 1e-10)) errors.push('shared-budget-exceeded');
   const summary = { positive: { total: 4, correct: 0, wrong: 0, missing: 0, unmeasured: 0 },
     negative: { total: 4, correctOmissions: 0, wrong: 0, unmeasured: 0 } };
   for (const row of rows) {
