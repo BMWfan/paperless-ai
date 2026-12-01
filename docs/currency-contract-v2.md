@@ -82,3 +82,17 @@ this change. Do not repair production defaults using these synthetic scores.
 Rollback removes only the new development helper/fixture/tests/docs; historical
 reports and existing runtime/defaults are untouched. Merge and publication remain
 separate owner-approved actions.
+
+## Reproduced comparison report
+
+[Compact control replay](currency-contract-v2-summary.json) was generated from
+helper source `a4dd81d93cff3f9a192c5c1d4fb746579c73b4c4` with the fixed synthetic
+answers in the unit tests. It retains field/prompt configurations, synthetic
+source answers, each processing stage, outcomes, fixture hash and actual prompt
+hashes (full messages remain available in the replay function's returned report).
+The correct-answer control passes all eight supplied answers by construction;
+that is a machinery control, not a model score. The adversarial control produces
+missing/multiple/invalid/unexpected outcomes, including the two independently
+reviewed regression cases. No attempt is made to convert mock counts into
+actual model usage or accuracy. Prompt hashes may change when the replay's
+current date changes; policy/stage outcomes must remain stable.
