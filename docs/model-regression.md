@@ -172,3 +172,10 @@ Pricing and snapshot checked against the official OpenAI model page on
 [Deprecations](https://developers.openai.com/api/docs/deprecations) lists this
 snapshot for shutdown on 14 January 2027; do not silently substitute another
 model if the snapshot is unavailable.
+
+### Measured GPT41 outcome (1 December 2026)
+
+[Versioned original report, audit and analysis](quality/gpt41-confirmation-2026-12-01/README.md)
+record the single approved run 46591642032: eight measured cases, six matches,
+two currency-related mismatches, no unmeasured cases. Integrity valid; exit 1
+is the expected negative-quality result. No automatic rerun or promotion.
