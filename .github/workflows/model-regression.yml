@@ -16,6 +16,7 @@ on:
           - amount-scope-pdf
           - amount-scope-confirmation
           - amount-scope-confirmation-gpt41
+          - currency-stages-v2
 
 permissions:
   contents: read
@@ -45,7 +46,7 @@ jobs:
       - run: npm ci
         env:
           ONNXRUNTIME_NODE_INSTALL: skip
-      - run: npm test -- test/model-regression.test.ts test/processing/amount-scope.test.ts --maxWorkers=1
+      - run: npm test -- test/model-regression.test.ts test/processing/amount-scope.test.ts test/currency-live.test.ts test/currency-live-cli.test.ts test/currency-contract-regression.test.ts --maxWorkers=1
       - name: Measure the reviewed revision
         env:
           MODEL_REGRESSION_API_KEY: ${{ secrets.MODEL_REGRESSION_API_KEY }}
@@ -71,5 +72,19 @@ jobs:
         with:
           name: model-regression-audit-${{ github.sha }}
           path: model-regression-audit.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Offline audit of bounded live V2 sources
+        if: always() && inputs.mode == 'currency-stages-v2'
+        env:
+          REPORT_SHA: ${{ github.sha }}
+        run: |
+          set -o pipefail
+          node --import tsx scripts/audit-currency-live.mjs model-regression-report.json --source-sha "$REPORT_SHA" --emit-source | tee currency-v2-audit.json
+      - uses: actions/upload-artifact@v7.0.2
+        if: always() && inputs.mode == 'currency-stages-v2'
+        with:
+          name: currency-v2-audit-${{ github.sha }}
+          path: currency-v2-audit.json
           if-no-files-found: error
           retention-days: 90
