@@ -1,4 +1,79 @@
-# Project status — baseline after PR31
+# Project status — EPIC #44 roadmap and baseline
+
+## EPIC #44 — current scope (1 December 2026)
+
+Issue [#44](https://github.com/BMWfan/paperless-ai/issues/44) remains open.
+This section is the current planning record; the dated sections below are
+historical evidence and are not a release or completion claim.
+
+The following slices are already integrated and must not be reimplemented:
+
+- The read-only native contract overview from PR59 (main merge
+  `98139958e9a5d2cec684ad66c0ab117e6e95be0b`).
+- Explicit, session-bound confirmation of selected native contract dates in the
+  existing calendar/iCal feed from PR60 (main merge
+  `4e97db7899daac8d7641cc389c8119579598f068`, migration 11).
+- The first inventory of counts, missing metadata, server-side filters,
+  pagination and source links from PR56.
+- The current V2 measurement/audit work in PRs [#65](https://github.com/BMWfan/paperless-ai/pull/65)
+  and [#66](https://github.com/BMWfan/paperless-ai/pull/66). It does not qualify
+  unattended semantic extraction.
+
+Open PR [#61](https://github.com/BMWfan/paperless-ai/pull/61) remains a
+separate audit of the existing #20 confirmation report; its artifact
+reproduction/manual-dispatch work is not an EPIC implementation. Open PR
+[#63](https://github.com/BMWfan/paperless-ai/pull/63) remains an investigation
+of a failed model-regression measurement with no runtime fix. Neither PR is
+closed, merged or duplicated by this roadmap. EPIC #12 remains the parent for
+the shared learning/metadata work.
+
+The private-use decision is confirmed. The legal jurisdiction, retention
+policy, deletion exceptions and external notification provider are not
+confirmed. Therefore no legal deadline, automatic deletion/destruction,
+signature action, email/push delivery or production/model run is part of this
+roadmap. Native Paperless-ngx remains the owner of documents, definitions and
+workflow writes; Paperless-AI reuses its filtered APIs and the existing
+calendar/review/custom-field paths. No ngx fork or patch is planned.
+
+### One shared synchronization dependency
+
+Incremental synchronization is one shared design for EPIC #12 and EPIC #44,
+not two synchronizers or two competing specifications. It must use bounded
+native metadata cursors/watermarks, explicit source and definition snapshots,
+retry-safe local transactions and visible stale/unknown outcomes. Full content
+downloads are not the default. A future implementation must first define the
+ownership boundary and reconciliation contract, then be consumed by both
+inventories.
+
+### Prioritized remaining packages
+
+| Priority / size | Package and dependency | Observable acceptance criteria | Rollback / safety boundary |
+| --- | --- | --- | --- |
+| 1 / M | **Incremental inventory and duplicate candidates**. Depends on the shared synchronization contract; extends PR56 without changing native metadata. | A session-only or explicitly configured run reads only changed native metadata, resumes safely after interruption, reports additions/changes/deletions and groups only deterministic duplicate candidates with source links and explainable keys. Permission errors, cursor gaps and definition changes are visible failures, not zero results. No content/model call is required. | Disable the optional run and discard its local index/checkpoint; native documents are untouched. A complete pre-run local backup and a bounded replay from the last safe watermark are required. |
+| 2 / S | **Reminder presentation**. Reuses the existing calendar/iCal feed and confirmed-date provenance; depends on the M package only when reminders reference synchronized inventory state. | Existing AI and `contract-confirmed` origins remain distinct; date-only values remain all-day; dismissed entries stay dismissed; the UI and feed clearly identify snapshot/provenance. No second scheduler, subscription token, or reliable external-delivery claim is introduced. | Revert the presentation-only change or disable reminders. Existing calendar rows and iCal credentials remain compatible. |
+| 3 / L | **Private retention/entitlement suggestions**. Depends on an owner-approved private policy, legal-jurisdiction decision, synchronization and visible legal holds/exceptions. | Suggestions show the policy/source, uncertainty and affected documents; no default legal period is invented; every action is an explicit review step. There is no automatic delete, destruction, archive move or notification. | Policy/configuration and local database backup restore the prior suggestions. Never run an older runtime against a migrated database; native Paperless data is not modified. |
+| 4 / S/M | **Signature discovery**. Depends on provider/API and privacy decisions; investigate existing Documenso/DocuSeal integrations before proposing an adapter. | Discovery is read-only and links a document to a provider status only when the source is authoritative; unknown/offline/provider conflicts remain visible. No signing, sending, signature validation or new signature engine is added. | Disable the provider adapter and remove only its local cache; preserve the source document and existing calendar/review state. |
+
+### Smallest independent next plan: inventory synchronization (M)
+
+Before coding, the owner must approve a focused specification and branch for
+the first package above. Its first ordered tasks are: (1) document the native
+Paperless-ngx endpoint/filter and pagination contract and the single shared
+watermark model with EPIC #12; (2) add synthetic API fixtures for additions,
+edits, removals, permission failures, pagination boundaries, retries and
+definition changes; (3) implement a local dry-run/checkpoint projection with
+no native writes; and (4) add duplicate-candidate tests, UI/source links,
+configuration and rollback documentation. Acceptance requires Node 22
+typecheck/lint/tests/build, browser coverage where the UI changes, and the
+isolated official ngx fixture with restart. No model API, Qwen, production
+endpoint or real document is permitted.
+
+Open decisions before that plan can be implemented: the exact native
+watermark/cursor guarantee and API version, whether checkpoints are session
+only or persisted, the duplicate key policy and merge semantics, and the
+retention jurisdiction/policy and notification channel. Until those decisions
+are recorded and approved, this document authorizes planning only, not a
+runtime change, merge, release or deployment.
 
 This is a dated source/acceptance audit, not a release announcement. GitHub issues,
 PRs and their exact checked commits remain the source of truth. Historical
