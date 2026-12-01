@@ -2,19 +2,25 @@
 
 ## EPIC #44 — current scope (1 December 2026)
 
+> **Planning-only record:** this document does not authorize implementation,
+> merge, release or deployment. Owner approval for a concrete specification and
+> branch is required before runtime work.
+
 Issue [#44](https://github.com/BMWfan/paperless-ai/issues/44) remains open.
 This section is the current planning record; the dated sections below are
 historical evidence and are not a release or completion claim.
 
 The following slices are already integrated and must not be reimplemented:
 
-- The read-only native contract overview from PR59 (main merge
+- The read-only native contract overview from
+  [PR59](https://github.com/BMWfan/paperless-ai/pull/59) (main merge
   `98139958e9a5d2cec684ad66c0ab117e6e95be0b`).
-- Explicit, session-bound confirmation of selected native contract dates in the
-  existing calendar/iCal feed from PR60 (main merge
+- Explicit, session-bound confirmation of selected native contract dates in
+  the existing calendar/iCal feed from
+  [PR60](https://github.com/BMWfan/paperless-ai/pull/60) (main merge
   `4e97db7899daac8d7641cc389c8119579598f068`, migration 11).
 - The first inventory of counts, missing metadata, server-side filters,
-  pagination and source links from PR56.
+  pagination and source links from [PR56](https://github.com/BMWfan/paperless-ai/pull/56).
 - The current V2 measurement/audit work in PRs [#65](https://github.com/BMWfan/paperless-ai/pull/65)
   and [#66](https://github.com/BMWfan/paperless-ai/pull/66). It does not qualify
   unattended semantic extraction.
