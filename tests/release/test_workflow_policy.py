@@ -33,6 +33,29 @@ class WorkflowPolicy(unittest.TestCase):
                     if action == 'actions/download-artifact':
                         self.assertNotIn(step.get('with', {}).get('digest-mismatch', 'error'), ['ignore', 'warn', 'info'])
 
+    def test_existing_confirmation_audit_is_manual_read_only_and_preserves_input(self):
+        doc = workflow('quality-report-audit.yml')
+        self.assertEqual(set(doc['on']), {'workflow_dispatch'})
+        self.assertEqual(doc['permissions'], {'contents': 'read', 'actions': 'read'})
+        self.assertEqual(doc['jobs']['confirmation']['if'], "inputs.run_id == '45246852744'")
+        self.assertEqual(doc['jobs']['audit']['if'], "inputs.run_id != '45246852744'")
+        steps = doc['jobs']['confirmation']['steps']
+        download = next(x for x in steps if 'download-artifact' in x.get('uses', ''))
+        self.assertEqual(download['with']['run-id'], '${{ inputs.run_id }}')
+        self.assertEqual(download['with']['name'], 'model-regression-e998c61247c6fa9bc42e48d1e8df33cc28275f26')
+        preserve = next(x for x in steps if 'upload-artifact' in x.get('uses', ''))
+        audit = next(x for x in steps if 'audit-amount-report.mjs' in x.get('run', ''))
+        self.assertLess(steps.index(download), steps.index(preserve))
+        self.assertLess(steps.index(preserve), steps.index(audit))
+        self.assertEqual(preserve['with']['path'], 'prior-quality/model-regression-report.json')
+        self.assertEqual(preserve['with']['retention-days'], '30')
+        pinned = [x for x in steps if 'checkout' in x.get('uses', '') and 'ref' in x.get('with', {})]
+        self.assertEqual(pinned[0]['with']['ref'], 'e998c61247c6fa9bc42e48d1e8df33cc28275f26')
+        self.assertTrue(all(x['with']['persist-credentials'] == 'false' for x in steps if 'checkout' in x.get('uses', '')))
+        self.assertIn('npm ci --ignore-scripts', [x.get('run') for x in steps])
+        self.assertIn('--source-sha e998c61247c6fa9bc42e48d1e8df33cc28275f26', audit['run'])
+        self.assertFalse(any('model-regression.test' in x.get('run', '') or 'login-action' in x.get('uses', '') for x in steps))
+
     def test_automatic_build_cannot_publish(self):
         doc = workflow('docker-build-push.yml')
         self.assertEqual(set(doc['on']), {'pull_request', 'push'})
