@@ -172,3 +172,11 @@ Pricing and snapshot checked against the official OpenAI model page on
 [Deprecations](https://developers.openai.com/api/docs/deprecations) lists this
 snapshot for shutdown on 14 January 2027; do not silently substitute another
 model if the snapshot is unavailable.
+
+## Separate offline currency contract v2
+
+[Currency processing-stage contract](currency-contract-v2.md) describes the
+owner-approved follow-up to the archived GPT41 diagnostic: distinct analyzer,
+normalization and application-conversion projections, explicit default/strict
+policies, and synthetic-only replay. It adds no live workflow mode or new model
+calls and never rewrites the older frozen contracts or their measured scores.
