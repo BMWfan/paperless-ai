@@ -85,7 +85,9 @@ unreviewed source SHA. Report text never supplies code or source paths. Only
 monetary field projections are supported and value lengths are bounded.
 
 The audit recomputes policy/source bindings, response/request hashes, usage,
-reservations and scoring. It reparses the original answer and reproduces all
+reservations and scoring. Mandatory stops are derived from raw source evidence
+(including wrong snapshot, invalid usage, incomplete/invalid answers), not just
+recorded flags; later attempts after such a stop are rejected. It reparses the original answer and reproduces all
 three stages using the reviewed source functions. Request checks bind the
 model/output cap, bounded text-only message format, case text, policy description
 and default instructions. The entire original request remains inspectable;

@@ -153,3 +153,25 @@ it('stops all later cases on an ordinary upstream HTTP error while preserving it
   expect(t.calls()).toBe(1);expect(report.rows[0].captures[0].status).toBe(429);
   expect(auditLiveCurrency(report,source)).toMatchObject({integrity:'valid',samplePass:false});
 },30000);
+
+it('derives mandatory stops from raw source evidence instead of trusting forged unmeasured flags', async () => {
+  const t=transport();const original=serialize(await measureLiveCurrency(sha,key,t.fetch));
+  for(const fault of ['model','usage','incomplete','invalid-answer','finish-reason']){
+    const report=structuredClone(original);
+    const first=report.rows[0], capture=first.captures[0];
+    const response=JSON.parse(Buffer.from(capture.responseBase64,'base64').toString('utf8'));
+    if(fault==='model')response.model='wrong-snapshot';
+    if(fault==='invalid-answer')response.choices[0].message.content='invalid';
+    if(fault==='finish-reason')response.choices[0].finish_reason='length';
+    if(fault==='usage'){response.usage={};first.attempts[0].usage={};}
+    if(fault==='incomplete'){capture.responseComplete=false;delete first.attempts[0].status;delete first.attempts[0].usage;}
+    const bytes=Buffer.from(JSON.stringify(response));capture.responseBase64=bytes.toString('base64');
+    const {createHash}=await import('node:crypto');capture.responseSha256=createHash('sha256').update(bytes).digest('hex');
+    first.status='unmeasured';first.outcome='unmeasured';delete first.sourceShapeValid;
+    first.analyzerSuggestions=[];first.sharedNormalized=[];first.applicationConverted=[];
+    first.budget.stopped=false;report.budget.stopped=false;
+    const audit=auditLiveCurrency(report,source);
+    expect(audit.integrity).toBe('invalid');expect(audit.errors.join(' ')).toContain('mandatory-source-stop-not-recorded');
+    expect(audit.errors.join(' ')).toContain('attempt-after-shared-stop');
+  }
+});

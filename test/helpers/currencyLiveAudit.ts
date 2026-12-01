@@ -55,6 +55,8 @@ export function auditLiveCurrency(input: unknown, source: { sha: string; fixture
     if (!isDeepStrictEqual(r.case, canonical(sample)) || !isDeepStrictEqual(r.contract, canonical(contract))) fail('case-policy-binding');
     if (stopped && r.attempts.length) fail('attempt-after-shared-stop');
     if (r.attempts.length !== r.captures.length) fail('capture-attempt-count');
+    let replay: { stages: ReturnType<typeof project>; evaluation: ReturnType<typeof scoreCurrencyAnswer> } | undefined;
+    let mandatoryStop = false;
     let localReservation = 0, response: Record<string, unknown> | undefined;
     for (const [j, a] of r.attempts.entries()) {
       attempts++; localReservation += (a.inputBound * 0.4 + a.outputBound * 1.6) / 1e6;
@@ -86,6 +88,21 @@ export function auditLiveCurrency(input: unknown, source: { sha: string; fixture
       if (a.status !== undefined && a.status !== c.status) fail('response-status-binding');
       if (a.status !== undefined && a.status >= 200 && a.status < 300 && !isDeepStrictEqual(a.usage, response?.usage)) fail('usage-source-binding');
       const usage = object(a.usage) ? a.usage : {};
+      const sourceUsage = response && object(response.usage) ? response.usage : {};
+      const sourceUsageValid = Number.isSafeInteger(sourceUsage.prompt_tokens) && Number(sourceUsage.prompt_tokens) >= 0 && Number(sourceUsage.prompt_tokens) <= a.inputBound &&
+        Number.isSafeInteger(sourceUsage.completion_tokens) && Number(sourceUsage.completion_tokens) >= 0 && Number(sourceUsage.completion_tokens) <= a.outputBound && reportedTotalConsistent(sourceUsage);
+      let answerRecoverable = false;
+      try {
+        const choices = response?.choices;
+        const choice = Array.isArray(choices) && choices.length === 1 ? choices[0] : undefined;
+        if (!object(choice) || choice.finish_reason !== 'stop' || !object(choice.message) || typeof choice.message.content !== 'string') throw new Error('Incomplete answer');
+        const answer = extractJsonObject(choice.message.content);
+        const stages = project(normalizeSuggestion(answer).custom_fields, contract.field, contract.configuredCurrency);
+        replay = { stages, evaluation: scoreCurrencyAnswer(answer, stages, sample.expected) }; answerRecoverable = true;
+      } catch { /* preserved answer failure mandates a shared stop */ }
+      mandatoryStop ||= !answerRecoverable || c.refusedSecret === true || !c.responseComplete || c.status === undefined || c.status < 200 || c.status >= 300 || !response || response.model !== currencyModel || !sourceUsageValid;
+      if (c.responseComplete && c.status !== undefined && c.status >= 200 && c.status < 300 && response && sourceUsageValid && (a.status !== c.status || !isDeepStrictEqual(a.usage, response.usage))) fail('missing-success-source-metadata');
+      if (a.usage !== undefined && (a.status === undefined || a.status < 200 || a.status >= 300)) fail('usage-without-success-source');
       const validUsage = Number.isSafeInteger(usage.prompt_tokens) && Number(usage.prompt_tokens) >= 0 && Number(usage.prompt_tokens) <= a.inputBound &&
         Number.isSafeInteger(usage.completion_tokens) && Number(usage.completion_tokens) >= 0 && Number(usage.completion_tokens) <= a.outputBound;
       if (validUsage && reportedTotalConsistent(a.usage)) { usageAttempts++; inputTokens += Number(usage.prompt_tokens); outputTokens += Number(usage.completion_tokens); }
@@ -94,21 +111,17 @@ export function auditLiveCurrency(input: unknown, source: { sha: string; fixture
     }
     reserved += localReservation;
     if (Math.abs(localReservation - r.budget.reservedDollars) > 1e-10 || (r.status === 'budget-or-contract-stop') !== r.budget.stopped) fail('reservation-or-stop');
-    stopped ||= r.budget.stopped;
+    if (mandatoryStop && (!r.budget.stopped || r.status !== 'budget-or-contract-stop')) fail('mandatory-source-stop-not-recorded');
+    stopped ||= r.budget.stopped || mandatoryStop;
     if (r.status === 'measured') {
       if (r.attempts.length !== 1) fail('missing-measured-attempt');
-      try {
-        const choices = response?.choices;
-        const choice = Array.isArray(choices) ? choices[0] : undefined;
-        if (!object(choice) || choice.finish_reason !== 'stop' || !object(choice.message) || typeof choice.message.content !== 'string') throw new Error('Missing complete answer');
-        const answer = extractJsonObject(choice.message.content);
-        const normalized = normalizeSuggestion(answer);
-        const stages = project(normalized.custom_fields, contract.field, contract.configuredCurrency);
-        const evaluation = scoreCurrencyAnswer(answer, stages, sample.expected);
+      if (!replay) { fail('cannot-reproduce-answer'); rows.push({ id: sample.id, expected: sample.expected, outcome: 'unmeasured' }); }
+      else {
+        const { stages, evaluation } = replay;
         if (!isDeepStrictEqual(stages, { analyzerSuggestions: r.analyzerSuggestions, sharedNormalized: r.sharedNormalized, applicationConverted: r.applicationConverted }) ||
             evaluation.outcome !== r.outcome || evaluation.sourceShapeValid !== r.sourceShapeValid) fail('source-stage-or-score');
         rows.push({ id: sample.id, expected: sample.expected, ...stages, ...evaluation });
-      } catch { fail('cannot-reproduce-answer'); rows.push({ id: sample.id, expected: sample.expected, outcome: 'unmeasured' }); }
+      }
     } else {
       if (r.outcome !== 'unmeasured' || r.sourceShapeValid !== undefined || r.analyzerSuggestions.length || r.sharedNormalized.length || r.applicationConverted.length) fail('unmeasured-stage-or-score');
       rows.push({ id: sample.id, expected: sample.expected, outcome: 'unmeasured' });

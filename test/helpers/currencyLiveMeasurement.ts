@@ -71,7 +71,9 @@ export async function measureLiveCurrency(sha: string, key: string, providedTran
         captures.push(capture);
         if (body.includes(key)) { capture.refusedSecret = true; shared.stopped = true; throw new Error('Secret disclosure refused'); }
         capture.requestBody = body;
-        const response = await transport(input, init); capture.status = response.status;
+        let response: Response;
+        try { response = await transport(input, init); } catch { shared.stopped = true; throw new Error('Provider transport failed'); }
+        capture.status = response.status;
         const { bytes, complete } = await boundedResponse(response);
         if (containsKnownSecret(bytes, key)) { capture.refusedSecret = true; shared.stopped = true; throw new Error('Secret disclosure refused'); }
         capture.responseBase64 = bytes.toString('base64'); capture.responseSha256 = digest(bytes); capture.responseComplete = complete;
@@ -95,9 +97,10 @@ export async function measureLiveCurrency(sha: string, key: string, providedTran
           processing: { ...harness.ctx.cfg.processing, customFields: [contract.processingField] } });
         stages = projectCurrencyValues(result.suggestion.custom_fields, contract.field, contract.configuredCurrency);
         const response = JSON.parse(Buffer.from(captures[0].responseBase64!, 'base64').toString('utf8'));
+        if (!Array.isArray(response.choices) || response.choices.length !== 1 || response.choices[0]?.finish_reason !== 'stop' || typeof response.choices[0]?.message?.content !== 'string') throw new Error('Unsupported or incomplete provider answer');
         const answer = extractJsonObject(response.choices[0].message.content);
         evaluation = scoreCurrencyAnswer(answer, stages, sample.expected); status = 'measured';
-      } catch { status = shared.stopped ? 'budget-or-contract-stop' : 'unmeasured'; }
+      } catch { shared.stopped = true; status = 'budget-or-contract-stop'; }
       report.rows.push({ case: sample, contract, status, ...stages, ...evaluation, attempts: meter.attempts, captures, budget: meter.totals() });
       report.budget = { reservedDollars: shared.reserved, attempts: shared.calls, stopped: shared.stopped };
     }
