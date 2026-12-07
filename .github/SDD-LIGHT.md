@@ -88,3 +88,13 @@ At task start, optionally run `python3 .github/reflexion/engine.py retrieve "rel
 After Verify/AI Review, record reusable evidence-backed candidate lessons in the task PR, not every observation. Use the existing handoff for transient state. The JSON store at .github/reflexion/lessons.json accepts id, tags (list), trigger, evidence (GitHub issue/PR/commit URL or full SHA), action, status (candidate/approved/retired), supersedes (earlier ID or null). Do not include secrets, personal or production data. Owner review is required for approved lessons and policy changes; CLI status is not an authorization mechanism. After merge record follow-up candidates in separately approved work. Cross-project promotion requires reviewed PRs. No automatic writes or merges.
 
 Validate: `python3 .github/reflexion/engine.py validate`. Tests: `python3 -m unittest discover -s .github/reflexion -p 'test_*.py'`. Retrieval is bounded by serialized characters, not model tokens. Measure actual tokens per SPEC #33; savings UNMEASURED. Rollback: revert the pilot PR. No runtime or CI changes.
+
+For the opt-in development pilot in Issue #70, an authorized local tool can
+pipe a synthetic UTF-8 lesson store into
+`python3 .github/reflexion/engine.py validate --stdin`. The same validator
+checks both inputs. The stdin input is limited to 1 MiB and must exclude secrets
+and production data. Enable pipeline failure propagation when piping from a
+producer (for example, `set -o pipefail` in Bash). Use the usual `validate`
+command to check the checked-in store. Keep private tooling, credentials and
+installation configuration in a separate authorized environment. To roll back
+the optional check, stop invoking the pipe and revert this change if needed.

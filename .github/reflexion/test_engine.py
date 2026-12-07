@@ -1,5 +1,9 @@
+import json
+import subprocess
+import sys
 import unittest
-from engine import retrieve, validate
+from pathlib import Path
+from engine import MAX_STDIN_BYTES, retrieve, validate
 
 def lesson(id="a", **kw):
     return dict(dict(id=id, tags=["docker"], trigger="build failure",
@@ -36,6 +40,25 @@ class EngineTests(unittest.TestCase):
     def test_malformed(self):
         with self.assertRaises(ValueError):
             validate([{}])
+    def test_opt_in_stdin_validation(self):
+        command = [sys.executable, str(Path(__file__).with_name("engine.py"))]
+        valid = json.dumps([lesson()]).encode()
+        cases = (
+            (["validate", "--stdin"], valid, 0, "OK"),
+            (["validate", "--stdin"], b"[{}]", 1, "Invalid lesson fields"),
+            (["validate", "--stdin"], b"{" * 2048, 1, "Expected UTF-8 lesson JSON"),
+            (["validate", "--stdin"], b" " * (MAX_STDIN_BYTES + 1), 1, "exceeds 1 MiB"),
+            (["retrieve", "--stdin"], valid, 2, "--stdin requires validate"),
+            (["validate"], b"ignored", 0, "OK"),
+        )
+        for args, payload, expected_code, evidence in cases:
+            with self.subTest(args=args, expected_code=expected_code, evidence=evidence):
+                result = subprocess.run(
+                    command + args, input=payload, capture_output=True, timeout=5
+                )
+                self.assertEqual(result.returncode, expected_code)
+                self.assertIn(evidence.encode(), result.stdout + result.stderr)
+
     def test_order(self):
         a = lesson()
         b = lesson("b", action="verify build output")
