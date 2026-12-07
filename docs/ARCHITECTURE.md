@@ -97,6 +97,14 @@ manual ──────┘                                   │
   the `events` function enabled, so nothing else is asked for or changed. `calendar/ics.ts` writes the
   iCal feed (RFC 5545: escaping, 75-octet folding, all-day/floating times, alarms) behind a secret
   token in the URL (`kv: calendar.feedToken`).
+* The contract overview (`routes/contracts.ts`, `routes/contractCalendar.ts`) is a separate,
+  session-only, read-only projection of explicitly mapped native Paperless metadata. Its
+  `calendar-confirm` route accepts only a fresh preview digest and writes no native or learning
+  data. Migration 11 distinguishes `ai` calendar rows from `contract-confirmed` rows, so AI
+  replacement reconciles only its own origin; confirmed snapshots retain their local ID, iCal UID,
+  dismissal state and source/value binding across rescans. Native edits are not monitored
+  automatically, and rollback requires restoring the pre-migration database rather than running an
+  older runtime against the new schema.
 
 ## OCR
 
