@@ -40,6 +40,12 @@ class EngineTests(unittest.TestCase):
     def test_malformed(self):
         with self.assertRaises(ValueError):
             validate([{}])
+    def test_stdin_malformed_utf8(self):
+        command = [sys.executable, str(Path(__file__).with_name("engine.py")), "validate", "--stdin"]
+        result = subprocess.run(command, input=b"\xff", capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr, b"Expected UTF-8 lesson JSON on stdin\n")
+
     def test_opt_in_stdin_validation(self):
         command = [sys.executable, str(Path(__file__).with_name("engine.py"))]
         valid = json.dumps([lesson()]).encode()
