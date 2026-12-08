@@ -8,9 +8,13 @@ export const snapshots = {
 export const endpoint = 'https://api.openai.com/v1/chat/completions';
 export const limits = { calls: 24, inputTokens: 10_000, outputTokens: 19_000, dollars: 0.75 } as const;
 
-export function meterRegression(transport: typeof fetch, fixtureOrigin: string, maxCalls: number = limits.calls) {
+export interface ConfirmationBudget { reserved: number; calls: number; stopped: boolean }
+/** Fixed owner-approved profile; callers cannot raise its limits. */
+export const gpt41Confirmation = { model: 'gpt-4.1-mini-2025-04-14', protocol: 'amount-scope-confirmation-gpt41-v1', dollars: 0.05, calls: 8, outputTokens: 1000 } as const;
+export function meterRegression(transport: typeof fetch, fixtureOrigin: string, maxCalls: number = limits.calls, shared?: ConfirmationBudget) {
   let reserved = 0;
   let stopped = false;
+  const stop = () => { stopped = true; if (shared) shared.stopped = true; };
   const attempts: { model: string; inputBound: number; outputBound: number; requestSha256: string; durationMs?: number; status?: number; usage?: unknown }[] = [];
   const fetchWithBudget: typeof fetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : input.toString());
@@ -27,20 +31,21 @@ export function meterRegression(transport: typeof fetch, fixtureOrigin: string, 
     const budgets = [body.max_tokens, body.max_completion_tokens].filter((value) => value !== undefined);
     const outputBound = budgets[0];
     const inputBound = Buffer.byteLength(init.body) + 1024;
-    if (!prices || Object.keys(body).some((key) => !allowed.has(key)) || budgets.length !== 1 ||
-      !Number.isSafeInteger(outputBound) || outputBound < 1 || outputBound > limits.outputTokens || inputBound > limits.inputTokens ||
+    if (!prices || (shared && model !== gpt41Confirmation.model) || Object.keys(body).some((key) => !allowed.has(key)) || budgets.length !== 1 ||
+      !Number.isSafeInteger(outputBound) || outputBound < 1 || outputBound > (shared ? gpt41Confirmation.outputTokens : limits.outputTokens) || inputBound > limits.inputTokens ||
       !Array.isArray(body.messages) || body.messages.some((message: { role: string; content: unknown }) =>
         !['system', 'user', 'assistant', 'developer'].includes(message.role) || typeof message.content !== 'string' ||
         Object.keys(message).some((key) => key !== 'role' && key !== 'content'))) {
-      stopped = true;
+      stop();
       throw new Error('Unbounded model regression request');
     }
     const cost = (inputBound * prices.input + outputBound * prices.output) / 1_000_000;
-    if (stopped || attempts.length >= Math.min(maxCalls, limits.calls) || reserved + cost > limits.dollars) {
-      stopped = true;
+    if (stopped || shared?.stopped || (shared && (shared.calls >= gpt41Confirmation.calls || shared.reserved + cost > gpt41Confirmation.dollars)) || attempts.length >= Math.min(maxCalls, limits.calls) || reserved + cost > limits.dollars) {
+      stop();
       throw new Error('Model regression budget exhausted');
     }
     reserved += cost;
+    if (shared) { shared.reserved += cost; shared.calls++; }
     const attempt: (typeof attempts)[number] = {
       model, inputBound, outputBound, requestSha256: createHash('sha256').update(init.body).digest('hex'),
     };
@@ -56,7 +61,7 @@ export function meterRegression(transport: typeof fetch, fixtureOrigin: string, 
         attempt.usage = data?.usage;
         if (data?.model !== model || typeof prompt !== 'number' || !Number.isSafeInteger(prompt) || prompt < 0 || prompt > inputBound ||
           typeof completion !== 'number' || !Number.isSafeInteger(completion) || completion < 0 || completion > outputBound) {
-          stopped = true;
+          stop();
           throw new Error('Model usage could not be reconciled with the reserved budget');
         }
       }
@@ -65,5 +70,5 @@ export function meterRegression(transport: typeof fetch, fixtureOrigin: string, 
       attempt.durationMs = Math.round(performance.now() - start);
     }
   };
-  return { fetch: fetchWithBudget, attempts, totals: () => ({ reservedDollars: reserved, stopped }) };
+  return { fetch: fetchWithBudget, attempts, totals: () => ({ reservedDollars: reserved, stopped: stopped || shared?.stopped === true }) };
 }

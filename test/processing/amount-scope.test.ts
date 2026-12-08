@@ -85,3 +85,39 @@ it('measures five PDF-derived cases and rejects an amount selected for an ambigu
   expect(calls).toBe(5);
   expect(report.rows.map((row) => row.status)).toEqual(['match', 'match', 'match', 'mismatch', 'match']);
 }, 30_000);
+
+it('measures eight GPT41 cases with the new audit contract and shared fixed reservation', async () => {
+  const localFetch = globalThis.fetch;
+  const values = ['EUR184.60', 'EUR63.28', null, null, 'EUR236.80', 'EUR72.49', null, null];
+  let calls = 0;
+  const report = await measureAmountScope('a'.repeat(40), 'fake-key', async (input, init) => {
+    if (String(input) !== endpoint) return localFetch(input, init);
+    const body = JSON.parse(String(init?.body));
+    expect(body.model).toBe('gpt-4.1-mini-2025-04-14');
+    expect(body.max_tokens ?? body.max_completion_tokens).toBeLessThanOrEqual(1000);
+    const value = values[calls++];
+    return Response.json({ model: body.model, choices: [{ message: { content: JSON.stringify({ custom_fields: value ? [{ field_name: 'Amount', value }] : [] }) }, finish_reason: 'stop' }], usage: { prompt_tokens: 200, completion_tokens: 20, total_tokens: 220 } });
+  }, 'confirmation-gpt41');
+  const { auditAmountReport, confirmationContract } = await import('../helpers/amountReportAudit.js');
+  const { readFileSync } = await import('node:fs');
+  const frozen = JSON.parse(readFileSync(new URL('./amount-confirmation.fixture.json', import.meta.url), 'utf8'));
+  expect(calls).toBe(8);
+  expect(report.protocol).toBe('amount-scope-confirmation-gpt41-v1');
+  const audit = auditAmountReport(report, confirmationContract('a'.repeat(40), fixture, frozen, 'gpt41'));
+  expect(audit).toMatchObject({ integrity: 'valid', samplePass: true, totals: { attempts: 8 } });
+  expect(audit.totals.reservedDollars).toBeLessThanOrEqual(0.05);
+  expect(auditAmountReport(report, confirmationContract('a'.repeat(40), fixture, frozen)).integrity).toBe('invalid');
+}, 30_000);
+
+it('stops the whole GPT41 run before an analyzer retry can reach HTTP', async () => {
+  const localFetch = globalThis.fetch;
+  let calls = 0;
+  const report = await measureAmountScope('a'.repeat(40), 'fake-key', async (input, init) => {
+    if (String(input) !== endpoint) return localFetch(input, init);
+    const body = JSON.parse(String(init?.body)); calls++;
+    return Response.json({ model: body.model, choices: [{ message: { content: 'invalid' }, finish_reason: 'stop' }], usage: { prompt_tokens: 200, completion_tokens: 20 } });
+  }, 'confirmation-gpt41');
+  expect(calls).toBe(1);
+  expect(report.rows).toHaveLength(8);
+  expect(report.rows.every(row => row.status === 'budget-or-contract-stop')).toBe(true);
+}, 30_000);

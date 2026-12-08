@@ -113,6 +113,7 @@ A real archived report still has to be supplied for its actual outcome to be
 audited; no new inference is authorized or needed. No workflow, permission,
 application, writer or schema changes are made. Revert the audit
 helper/CLI/tests and this section to roll back the development tool.
+
 ### Audit the existing confirmation report inside GitHub
 
 The manual `quality-report-audit.yml` workflow additionally supports existing run
@@ -143,3 +144,94 @@ No application or release workflow changes are involved. Main retains the old
 workflow until a separately approved merge. Rollback is discarding this branch
 or reverting the workflow/docs/policy-test changes; report copies already made
 remain as evidence until their artifact expiry.
+
+## Bounded GPT-4.1-mini confirmation (SPEC #20, 1 December 2026)
+
+Owner approved this separate measurement plan and a maximum EUR 0.10 for one
+manual execution. Branch `test/issue20-gpt41-confirmation` adds mode
+`amount-scope-confirmation-gpt41`, snapshot `gpt-4.1-mini-2025-04-14`, protocol
+`amount-scope-confirmation-gpt41-v1`. The same eight frozen synthetic cases
+(four values, four required omissions) exercise the real analyzer without a
+writer or production/Azure access. This is a new measurement, not recovery of
+the expired November report, and not a general accuracy qualification.
+
+The fixed profile permits eight HTTP attempts in total and one per case, input
+reservation <=10,000 tokens and output <=1,000 per attempt, with a shared USD
+0.05 reservation cap. Failed attempts retain their reservation. A rejected
+retry, model/usage mismatch or reservation failure stops all further model
+requests. At the documented price ceilings of USD 0.40/1M input and 1.60/1M
+output, the eight-call worst case reserves USD 0.0448. Recheck pricing before
+execution and refuse if effective EUR/USD including charges exceeds 4/3.
+Free token eligibility is not assumed to be a billing guarantee.
+
+Use the existing protected `model-regression` environment, exact reviewed SHA,
+manual dispatch and test-key binding. Live policy read on 1 December permits
+only `main`; executing this new mode therefore requires the separately
+approved merge first. Do not expand its branch policy to run the feature branch. Its approved SHA must be configured by
+the authorized environment owner after code review. No access or protection
+changes, retries or second measurement are authorized. Do not select the
+legacy GPT-5.4-mini mode or baseline (which uses multiple models).
+
+The existing workflow retains source JSON and audit output for 90 days. The
+new offline audit contract is explicitly selected; the old GPT-5.4-mini
+contract remains unchanged. Validated synthetic report contents and hashes
+are exposed with the audit in job logs so the agent can retrieve them through
+the GitHub connector, even if archive download is unavailable:
+
+```sh
+node --import tsx scripts/audit-amount-report.mjs model-regression-report.json \
+  --source-sha <exact-measurement-SHA> --gpt41
+```
+
+This explicit flag also emits the source report, including synthetic document
+text and normalized suggestions, when integrity checks pass. Use only the
+synthetic confirmation report, never private documents. Missing/raw provider
+responses remain unavailable. Positive values and correct omissions are
+reported separately, along with wrong/unmeasured cases and actual usage.
+Exit 1 retains a failing sample; exit 2 refuses invalid data. No outcome is
+silently dropped. A failed measurement step still attempts report upload and
+offline audit. Artifact retention is temporary: after the single run, retrieve,
+hash/read back and commit the original report and audited results as versioned
+evidence in this draft PR before considering the work complete. Until that is
+done, no permanently archived result or measured accuracy is claimed.
+
+Rollback removes this optional test mode and its workflow/docs/tests; old
+protocols/history, application behavior, learning and stored documents remain.
+Merge, release and deployment remain separately approved actions.
+
+Pricing and snapshot checked against the official OpenAI model page on
+1 December 2026: USD 0.40/1M input and USD 1.60/1M output.
+[Deprecations](https://developers.openai.com/api/docs/deprecations) lists this
+snapshot for shutdown on 14 January 2027; do not silently substitute another
+model if the snapshot is unavailable.
+
+## Separate offline currency contract v2
+
+[Currency processing-stage contract](currency-contract-v2.md) describes the
+owner-approved follow-up to the archived GPT41 diagnostic: distinct analyzer,
+normalization and application-conversion projections, explicit default/strict
+policies, and synthetic-only replay. It adds no live workflow mode or new model
+calls and never rewrites the older frozen contracts or their measured scores.
+
+### Measured GPT41 outcome (1 December 2026)
+
+[Versioned original report, audit and analysis](quality/gpt41-confirmation-2026-12-01/README.md)
+record the single approved run 46591642032: eight measured cases, six matches,
+two currency-related mismatches, no unmeasured cases. Integrity valid; exit 1
+is the expected negative-quality result. No automatic rerun or promotion.
+
+The follow-up offline [currency-contract analysis](quality/gpt41-confirmation-2026-12-01/README.md#follow-up-contract-check-offline-1-december-2026)
+finds a lower-normalizer versus application-converter mismatch and a configured
+currency-default versus omission-expectation conflict. Keep 6/8 as its frozen
+historical score, not a clean measure of two pure-model failures. Fix the
+measurement contract before proposing a production currency change.
+
+The offline v2 contract is now integrated via [PR #65](https://github.com/BMWfan/paperless-ai/pull/65) on main `c2274851f59d3dd477b21f859d5cdc26150d6017`. These archived v1 bytes and scores remain historical evidence. No live v2 measurement or new quality improvement has been established.
+
+## Prepared live V2 profile
+
+[Owner-gated currency diagnostic v2](live-currency-v2.md) describes the optional
+`currency-stages-v2` mode, bounded raw source capture and offline audit. The
+existing protected manual workflow and one newly approved EUR 0.10 maximum
+remain mandatory; implementing this mode does not dispatch it or authorize its
+merge. Original profiles and historical results are not reinterpreted.

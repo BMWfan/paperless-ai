@@ -100,6 +100,38 @@ class WorkflowPolicy(unittest.TestCase):
         self.assertEqual(len(secret_steps), 1)
         self.assertEqual(secret_steps[0]['run'], 'node --import tsx test/helpers/runModelRegression.ts')
 
+    def test_gpt41_confirmation_keeps_protection_and_read_only_archiving(self):
+        doc = workflow('model-regression.yml')
+        self.assertIn('amount-scope-confirmation-gpt41', doc['on']['workflow_dispatch']['inputs']['mode']['options'])
+        job = doc['jobs']['measure']
+        self.assertIn('github.run_attempt == 1', job['if'])
+        self.assertIn('MODEL_REGRESSION_APPROVED_SHA', str(job['steps'][0]))
+        uploads = [s for s in job['steps'] if 'upload-artifact' in s.get('uses', '')]
+        self.assertTrue(all(s['with']['retention-days'] == '90' for s in uploads))
+        audit = next(s for s in job['steps'] if 'audit-amount-report.mjs' in s.get('run', ''))
+        self.assertIn('always()', audit['if'])
+        self.assertIn('--gpt41', audit['run'])
+        self.assertNotIn('secrets.', str(audit))
+
+    def test_live_currency_v2_keeps_manual_gate_and_source_preservation(self):
+        doc = workflow('model-regression.yml')
+        self.assertIn('currency-stages-v2', doc['on']['workflow_dispatch']['inputs']['mode']['options'])
+        self.assertEqual(doc['permissions'], {'contents': 'read'})
+        job = doc['jobs']['measure']
+        self.assertEqual(job['environment'], 'model-regression')
+        self.assertIn('github.run_attempt == 1', job['if'])
+        steps = job['steps']
+        source = next(s for s in steps if s.get('with', {}).get('path') == 'model-regression-report.json')
+        audit = next(s for s in steps if 'audit-currency-live.mjs' in s.get('run', ''))
+        self.assertLess(steps.index(source), steps.index(audit))
+        self.assertEqual(source['if'], 'always()')
+        self.assertIn('always()', audit['if'])
+        self.assertIn("inputs.mode == 'currency-stages-v2'", audit['if'])
+        self.assertIn('--emit-source', audit['run'])
+        self.assertNotIn('secrets.', str(audit))
+        self.assertTrue(any('currency-live-cli.test.ts' in s.get('run', '') for s in steps))
+        self.assertEqual(sum('secrets.' in str(s) for s in steps), 1)
+
     def test_discord_removed_and_main_is_actually_tested(self):
         self.assertFalse((ROOT / '.github/workflows/release-to-discord.yml').exists())
         self.assertIn('main', workflow('learning-e2e.yml')['on']['push']['branches'])

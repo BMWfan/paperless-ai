@@ -169,3 +169,43 @@ describe('Offline confirmation report audit', () => {
   });
 
 });
+
+it('separates GPT41 protocol/pricing from legacy and rejects a tampered output cap', () => {
+  const input = fixture();
+  input.model = 'gpt-4.1-mini-2025-04-14'; input.protocol = 'amount-scope-confirmation-gpt41-v1';
+  for (const row of input.rows) {
+    row.attempts[0].model = input.model;
+    row.attempts[0].outputBound = 1000;
+    row.budget.reservedDollars = 0.0024;
+  }
+  const selected = confirmationContract(sha, pair, frozen, 'gpt41');
+  expect(auditAmountReport(input, selected)).toMatchObject({ integrity: 'valid', samplePass: true });
+  expect(auditAmountReport(input, contract).integrity).toBe('invalid');
+  input.rows[0].attempts[0].outputBound = 1001;
+  expect(auditAmountReport(input, selected).integrity).toBe('invalid');
+});
+
+it('emits a hash-verifiable synthetic GPT41 source report only after the explicit audit selection', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gpt41-archive-'));
+  try {
+    const source = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    const input = fixture(); input.sha = source;
+    input.model = 'gpt-4.1-mini-2025-04-14'; input.protocol = 'amount-scope-confirmation-gpt41-v1';
+    for (const row of input.rows) {
+      row.attempts[0].model = input.model;
+      row.budget.reservedDollars = 0.00128;
+    }
+    const path = join(dir, 'report.json');
+    const raw = JSON.stringify(input, null, 2) + '\n'; writeFileSync(path, raw);
+    const args = ['--import', 'tsx', 'scripts/audit-amount-report.mjs', path, '--source-sha', source];
+    expect(spawnSync(process.execPath, args, { encoding: 'utf8' }).status).toBe(2);
+    const run = spawnSync(process.execPath, [...args, '--gpt41'], { encoding: 'utf8' });
+    expect(run.status).toBe(0);
+    const output = JSON.parse(run.stdout);
+    expect(JSON.stringify(output.sourceReport, null, 2) + '\n').toBe(raw);
+    expect(output.reportSha256).toMatch(/^[a-f0-9]{64}$/);
+    input.rows[0].expected = 'EUR1.00'; writeFileSync(path, JSON.stringify(input));
+    const invalid = spawnSync(process.execPath, [...args, '--gpt41'], { encoding: 'utf8' });
+    expect(invalid.status).toBe(2); expect(JSON.parse(invalid.stdout)).not.toHaveProperty('sourceReport');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
