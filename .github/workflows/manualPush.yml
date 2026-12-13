@@ -23,7 +23,7 @@ concurrency:
 jobs:
   preflight:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(github.actor == 'BMWfan' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && '["self-hosted","Linux","X64","vps","rootless"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 5
     permissions:
       contents: read
