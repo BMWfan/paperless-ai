@@ -1,5 +1,6 @@
 name: Release policy validation
 on:
+  workflow_dispatch:
   pull_request:
     paths: ['.github/workflows/**', '.github/scripts/**', 'tests/release/**', 'docs/release-policy.md']
   push:
@@ -9,7 +10,7 @@ permissions:
   contents: read
 jobs:
   policy:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.actor == 'BMWfan' && github.ref == 'refs/heads/main' && '["self-hosted","Linux","X64","vps","rootless"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7.0.1
