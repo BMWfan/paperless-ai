@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(github.event_name == 'push' && github.actor == 'BMWfan' && github.ref == 'refs/heads/main' && '["self-hosted","Linux","X64","vps","rootless"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7.0.1
