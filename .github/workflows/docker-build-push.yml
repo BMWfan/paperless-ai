@@ -10,14 +10,26 @@ permissions:
 jobs:
   build:
     runs-on: ${{ fromJSON(github.event_name == 'push' && github.actor == 'BMWfan' && github.ref == 'refs/heads/main' && '["self-hosted","Linux","X64","vps","rootless"]' || '["ubuntu-24.04"]') }}
-    timeout-minutes: 35
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - name: Confirm rootless runner
+        if: runner.environment == 'self-hosted'
+        run: |
+          set -eu
+          test "$(id -un)" = github-runner
+          test ! -w /var/run/docker.sock
+          docker info --format '{{json .SecurityOptions}}' | grep -F '"name=rootless"'
       - uses: docker/setup-buildx-action@v4.4.1
+      - name: Verify ARM64 emulation without privileged host changes
+        if: runner.environment == 'self-hosted'
+        run: |
+          set -eu
+          printf 'FROM alpine:3.22\nRUN test "$(uname -m)" = aarch64\n' | docker buildx build --platform linux/arm64 --progress plain --no-cache -f - .
       - uses: docker/build-push-action@v7.4.0
         with:
           context: .
           push: false
-          platforms: linux/amd64
+          platforms: ${{ runner.environment == 'self-hosted' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
