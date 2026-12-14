@@ -45,7 +45,7 @@ jobs:
             -e CI=true -e ONNXRUNTIME_NODE_INSTALL=skip \
             -v "$GITHUB_WORKSPACE:/src:ro" \
             mcr.microsoft.com/playwright:v1.63.0-noble \
-            bash -ec 'mkdir -p /tmp/project && tar -C /src --exclude=node_modules --exclude=.git -cf - . | tar -C /tmp/project -xf - && cd /tmp/project && npm ci && npm run test:e2e'
+            bash -ec 'apt-get update -qq && apt-get install -y -qq --no-install-recommends make g++ python3 && mkdir -p /tmp/project && tar -C /src --exclude=node_modules --exclude=.git -cf - . | tar -C /tmp/project -xf - && cd /tmp/project && npm ci && npm run test:e2e'
       - name: Install Playwright browser
         if: runner.environment != 'self-hosted'
         run: npx playwright install --with-deps chromium
