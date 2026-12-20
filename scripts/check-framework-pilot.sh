@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if (( $# )) && [[ "$1" != --native-session ]]; then
+  echo 'Expected --native-session or no arguments' >&2
+  exit 2
+fi
+# Reserve stdout for the native protocol, including during setup.
+if (( $# )); then
+  exec 3>&1 1>&2
+fi
 
 # Owner-approved revision; the RC version alone does not establish identity.
-framework_commit=09144c900c973aa63dc2212e3431d7aff8806e55
+framework_commit=e1d055e2dfe26683d069e5b2f6f90840452fef41
 framework_version=0.3.0rc2
 guidance_sha256=5081ac9bed4bea6e540ee0fcab74c5f18d8b386a741ed5995aa0a597ac67dfea
 python_version=3.14.8
@@ -138,3 +146,10 @@ handover = Handover(
 assert json.loads(handover.to_json())["status"] == "passed"
 print("PASS: correction, escaping-symlink control, objective evidence, and handover")
 PY
+
+# Only the verified central package handles native tasks. No provider dispatch.
+if (( $# )); then
+  shift
+  unset FRAMEWORK_GIT_URL FRAMEWORK_COMMIT
+  "$pilot_dir/venv/bin/python" -IB -m agentic_development_framework.native "$@" >&3 3>&-
+fi
