@@ -3,6 +3,7 @@
 - Inspect architecture and existing implementation before changing code.
 - Develop Paperless-AI in this fork. Use unmodified official Paperless-ngx images as integration-test counterparts; do not patch ngx source here. Distinguish expected native behavior from fork defects. For a reproducible upstream defect, check for existing reports and file a focused upstream issue with synthetic reproduction, versions and evidence; do not expose secrets or production data.
 - Follow the [Agentic Development Framework guidance](docs/AGENTIC-DEVELOPMENT.md) and [reviewed instructions](.github/copilot-instructions.md). Work only on the feature branch approved for the task. Never work on or push to `main`.
+- For session or account changes use the [framework handover](docs/AGENTIC-DEVELOPMENT.md#handover). Verify the branch, SHA and approvals before resuming.
 - Link the approved specification and verification evidence in a draft PR. Merge, release and deployment each require explicit owner approval.
 - Check existing issues and PRs before coding; reuse approved work instead of creating duplicates. Agree on scope, plan and acceptance criteria with the owner before implementation. Verify the result and review the diff separately. Plan approval and green CI never authorize a merge, publication or deployment.
 - Keep CI/release workflow and repository-setting changes outside a task unless its specification explicitly includes them. Codex and Copilot follow the same process.
@@ -18,7 +19,3 @@
 ## Process-only change exception (owner-approved, 2026-11-18)
 
 Changes exclusively to development methodology, agent instructions, internal documentation, or development-only tooling may merge **without a developer prerelease** if they do not modify runtime or shipped artifacts, dependencies, configuration, CI/release workflows, or deployment behavior. Classify based on the complete diff, not the PR label. Applicable specification and verification requirements, independent AI review, passing relevant CI and explicit owner merge approval remain mandatory. Functional or release-affecting changes retain the prerelease-first policy. This exception never authorizes an automatic release, bypass of branch protection, or deployment. If a push-to-default-branch workflow could publish a release, verify and prevent that side effect before merging; otherwise keep the PR open.
-
-## Cross-account Codex / ChatGPT Work handoff (process-only pilot)
-
-For a change of ChatGPT account, use the task-scoped [framework handover](docs/AGENTIC-DEVELOPMENT.md#handover) and the linked GitHub issue/draft PR as the source of truth. A chat, Codex session or Work session is not assumed to transfer. On resumption verify the branch and current SHA, read only relevant diff/spec/test evidence, and follow existing owner approval gates. Keep handoff information public-safe, concise and updated at meaningful task boundaries, not on every message. Do not create an automatic commit loop or overwrite another agent's work.

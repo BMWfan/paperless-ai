@@ -181,15 +181,13 @@ these are inference telemetry from the approved experiment, **not Codex task-tok
 or billing counters**. CPU differences, same-author templates and non-independent
 temperature0 seeds limit inference; no production/OCR/hosted-provider claim.
 
-## Historical SPEC33 scoped-continuation pilot
+## Historical PR #32 verification
 
-The [PR32 handoff](https://github.com/BMWfan/paperless-ai/pull/32#issuecomment-6908272907)
-applies the main-branch AGENTS/SDD-Light SPEC33 guidance to this existing approved
-continuation. No new branch, duplicate issue, model run or dependency was created
-for token measurement. Current main1255421 differs from the experiment baseline
-only in AGENTS.md, SDD-Light and two handoff/benchmark templates; relevant runtime
-source and interfaces are unchanged. The updated instructions were read and
-applied without changing the frozen measured runtime.
+The [PR #32 handoff](https://github.com/BMWfan/paperless-ai/pull/32#issuecomment-6908272907)
+records the continuation of the experiment. At `1255421`, only development
+instructions and templates had changed since the baseline. The measured
+runtime and interfaces remained unchanged. No additional model run or
+dependency was introduced for token measurement.
 
 Complete platform counters for this entire Codex continuation are unavailable:
 input/output tokens, cached subset, total tool calls, full duration and billed

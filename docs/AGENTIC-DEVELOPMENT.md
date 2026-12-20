@@ -60,17 +60,14 @@ evidence and handover serialization. A passing fixture grants no acceptance.
 
 ## Migration and rollback
 
-For [#70](https://github.com/BMWfan/paperless-ai/issues/70), retain the reviewed
-instructions from #74, replace the local specification procedure and empty
-lesson store with the framework workflow, then verify the pilot and product
-checks separately. The former local JSON validator, retrieval CLI, size categories and
-specification template are retired. No local code, templates or lesson data
-are imported into the central framework. Existing specifications require no conversion. No replacement
-CLI, native integration or automated learning is enabled.
+The [migration](https://github.com/BMWfan/paperless-ai/issues/70) uses the
+reviewed instructions from #74 and the pinned framework. Existing product
+specifications remain valid. No local tooling, templates or lesson data are
+imported into the central framework.
 
 For updates, verify owner approval and upstream CI for the exact revision,
 review the guidance and change the three pins together. Run the pilot on the
 candidate and previous pin in separate environments. Record results in the PR.
-To undo a pin update revert its commit. To restore the original process revert
-the migration commit, which restores the local tools and their tests. No
+To undo a pin update revert its commit. To undo the migration, revert
+the entire PR (all commits in reverse order if merged individually). No
 application data migration or runtime rollback is needed.
