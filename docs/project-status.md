@@ -1,10 +1,135 @@
-# Project status — baseline after PR31
+# Learning, metadata and document lifecycle
+
+Use the [Agentic Development Framework](AGENTIC-DEVELOPMENT.md) and
+[project rules](../AGENTS.md). Baseline `aebf659` includes #76. This roadmap
+combines #67, its identical draft #68 and the learning status from #69.
+Implementation, merge, publication and deployment require separate approval.
+
+## Learning and metadata (#12)
+
+**First priority is [#20](https://github.com/BMWfan/paperless-ai/issues/20).**
+[Draft #63](https://github.com/BMWfan/paperless-ai/pull/63) records the
+[completed V2 diagnostic](https://github.com/BMWfan/paperless-ai/actions/runs/46732811345).
+Offline verification confirmed 4/4 positive cases and 3/4 required omissions.
+The historical-currency case failed. Unattended extraction remains unqualified.
+No repeat run is authorized. The expired November artifact targeted by #61
+is distinct from both December measurements.
+
+### Evidence at earlier revisions
+
+Main `fe41ba9d265d3950227c1e751699f8833b884f2f` includes owner-approved PR64-66:
+
+- preserved original bounded GPT-4.1 mini measurement evidence,
+- corrected offline currency contract interpretation boundaries,
+- prepared the bounded live V2 adapter/audit path.
+
+These checks covered that revision. See the separate V2 result above.
+
+The older missing-eight-case artifact problem remains historical. Current
+December evidence is versioned with explicit currency/normalization limits:
+
+- [model-regression protocol and status](model-regression.md)
+- [archived GPT-4.1 confirmation evidence](quality/gpt41-confirmation-2026-12-01/README.md)
+- [owner-gated live V2 profile](live-currency-v2.md)
+
+### Integration baseline (30 November 2026)
+
+Main `02cbf3293b48f9ea633fc4fe10c3f9bf26124f01` kept the approved learning and
+metadata behavior and additionally integrated:
+
+- PR59: read-only contract metadata overview,
+- PR60: explicitly confirmed local calendar data behavior,
+- PR58: model-free quality-report auditor (no model, learning or writer change).
+
+Main checks for this baseline were successful:
+[CI](https://github.com/BMWfan/paperless-ai/actions/runs/46387557733),
+[native integration](https://github.com/BMWfan/paperless-ai/actions/runs/46387557756).
+No release or production change follows from these validations.
+
+### EPIC baseline retained (26 November 2026)
+
+Base reference: main `6ceafca36419f877aea52c4342686d05c0dc621d`,
+[v4.4.0-learning-v2.6](https://github.com/BMWfan/paperless-ai/releases/tag/v4.4.0-learning-v2.6).
+Archived 3.x records remain historical context, not current-runtime proof.
+
+Delivered and integrated:
+
+- learning from explicit confirmed corrections including history/revocation,
+- bounded provider-independent learning context in upstream4 analyzer,
+- typed custom field handling with explicit selection/clearing and provenance,
+- guarded native coexistence with real restart/upgrade verification,
+- isolated synthetic CI and published CPU test build.
+
+## Document lifecycle (#44)
+
+The following slices are already integrated and must not be reimplemented:
+
+- The read-only native contract overview from
+  [PR59](https://github.com/BMWfan/paperless-ai/pull/59) (main merge
+  `98139958e9a5d2cec684ad66c0ab117e6e95be0b`).
+- Explicit, session-bound confirmation of selected native contract dates in
+  the existing calendar/iCal feed from
+  [PR60](https://github.com/BMWfan/paperless-ai/pull/60) (main merge
+  `4e97db7899daac8d7641cc389c8119579598f068`, migration 11).
+- The first inventory of counts, missing metadata, server-side filters,
+  pagination and source links from [PR56](https://github.com/BMWfan/paperless-ai/pull/56).
+- The current V2 measurement/audit work in PRs [#65](https://github.com/BMWfan/paperless-ai/pull/65)
+  and [#66](https://github.com/BMWfan/paperless-ai/pull/66). It does not qualify
+  unattended semantic extraction.
+
+The private-use decision is confirmed. The legal jurisdiction, retention
+policy, deletion exceptions and external notification provider are not
+confirmed. Therefore no legal deadline, automatic deletion/destruction,
+signature action, email/push delivery or production/model run is part of this
+roadmap. Native Paperless-ngx remains the owner of documents, definitions and
+workflow writes; Paperless-AI reuses its filtered APIs and the existing
+calendar/review/custom-field paths. No ngx fork or patch is planned.
+
+### One shared synchronization dependency
+
+Incremental synchronization is one shared design for EPIC #12 and EPIC #44,
+not two synchronizers or two competing specifications. It must use bounded
+native metadata cursors/watermarks, explicit source and definition snapshots,
+retry-safe local transactions and visible stale/unknown outcomes. Full content
+downloads are not the default. A future implementation must first define the
+ownership boundary and reconciliation contract, then be consumed by both
+inventories.
+
+### Prioritized remaining packages
+
+| Priority | Package and dependency | Observable acceptance criteria | Rollback / safety boundary |
+| --- | --- | --- | --- |
+| 1 | **Incremental inventory and duplicate candidates**. Depends on the shared synchronization contract; extends PR56 without changing native metadata. | A session-only or explicitly configured run reads only changed native metadata, resumes safely after interruption, reports additions/changes/deletions and groups only deterministic duplicate candidates with source links and explainable keys. Permission errors, cursor gaps and definition changes are visible failures, not zero results. No content/model call is required. | Disable the optional run and discard its local index/checkpoint; native documents are untouched. A complete pre-run local backup and a bounded replay from the last safe watermark are required. |
+| 2 | **Reminder presentation**. Reuses the existing calendar/iCal feed and confirmed-date provenance; depends on inventory synchronization only when reminders reference synchronized inventory state. | Existing AI and `contract-confirmed` origins remain distinct; date-only values remain all-day; dismissed entries stay dismissed; the UI and feed clearly identify snapshot/provenance. No second scheduler, subscription token, or reliable external-delivery claim is introduced. | Revert the presentation-only change or disable reminders. Existing calendar rows and iCal credentials remain compatible. |
+| 3 | **Private retention/entitlement suggestions**. Depends on an owner-approved private policy, legal-jurisdiction decision, synchronization and visible legal holds/exceptions. | Suggestions show the policy/source, uncertainty and affected documents; no default legal period is invented; every action is an explicit review step. There is no automatic delete, destruction, archive move or notification. | Policy/configuration and local database backup restore the prior suggestions. Never run an older runtime against a migrated database; native Paperless data is not modified. |
+| 4 | **Signature discovery**. Depends on provider/API and privacy decisions; investigate existing Documenso/DocuSeal integrations before proposing an adapter. | Discovery is read-only and links a document to a provider status only when the source is authoritative; unknown/offline/provider conflicts remain visible. No signing, sending, signature validation or new signature engine is added. | Disable the provider adapter and remove only its local cache; preserve the source document and existing calendar/review state. |
+
+### Smallest independent next plan: inventory synchronization
+
+Before coding, the owner must approve a focused specification and branch for
+the first package above. Its first ordered tasks are: (1) document the native
+Paperless-ngx endpoint/filter and pagination contract and the single shared
+watermark model with EPIC #12; (2) add synthetic API fixtures for additions,
+edits, removals, permission failures, pagination boundaries, retries and
+definition changes; (3) implement a local dry-run/checkpoint projection with
+no native writes; and (4) add duplicate-candidate tests, UI/source links,
+configuration and rollback documentation. Acceptance requires Node 22
+typecheck/lint/tests/build, browser coverage where the UI changes, and the
+isolated official ngx fixture with restart. No model API, Qwen, production
+endpoint or real document is permitted.
+
+Before implementation agree on native cursor guarantees, supported API
+versions, checkpoint persistence and duplicate keys. Treat lost visibility
+as unknown until deletion is proven. Candidate grouping never merges records.
+Policy, jurisdiction and delivery decisions gate their respective later work.
+
+## Historical PR31 audit
 
 This is a dated source/acceptance audit, not a release announcement. GitHub issues,
 PRs and their exact checked commits remain the source of truth. Historical
 validation records are not evidence for later heads.
 
-## Integrated in main at this audit
+### Integrated in main at this audit
 
 Baseline: `25dba26e8316a8a94a08ebab1228c881f18c8716` (owner-approved PR31).
 PR31 integrates the failed reference-projection measurement and corrected native
@@ -21,7 +146,7 @@ and model results without activation. Direct main Learning runs
 and [43570858372](https://github.com/BMWfan/paperless-ai/actions/runs/43570858372) (PR28)
 passed. Automatic semantic extraction remains unqualified.
 
-## Current change under review
+### Change under review at that time
 
 The approved [automatic identifier-role experiment](automatic-identifier-roles.md)
 enumerates current-text occurrences and predicts roles before resolving identifier
@@ -65,7 +190,7 @@ all newer Custom-Field modules (these are explicitly linted locally); image
 version tags and apt installs do not make every build byte-identical. The test
 pin is3.4.2, not an assertion of the globally latest upstream release.
 
-## Integrated confirmed saving and current diagnostic work
+### Confirmed saving and diagnostic work at that time
 
 PR25 integrated explicit selected-field saving, fresh document/definition guards,
 existing learning modes, unselected-value preservation and conservative uncertain
@@ -86,7 +211,7 @@ PR27 records70 root regressions and350 native replay assignments from270 snapsho
 on60 documents at its approved head884cdbe. Integration does not activate an arm;
 future activation and publication remain separately gated.
 
-## Remaining requirements
+### Remaining requirements at that time
 
 - SPEC #20 and EPIC #12 remain open: semantic/document-section ownership is not
   established by a literal or label match. Old references, invented absent IDs
