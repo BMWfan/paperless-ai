@@ -45,7 +45,7 @@ remain historical evidence, as does the185607a audit below.
 | Native coexistence and provenance | Conservative unknown-source handling for implicit/overlapping native changes; ngx owns workflows | Merged PR19; [synergy analysis](paperless-ngx-synergies.md). No ngx source patch |
 | Manual Custom-Field preview | Current/proposed/typed values, unverified excerpts, safe rendering and selection-response guards | Merged PR24; baseline preview does not write fields |
 | Measured model/relevance quality | Disjoint data, archived answers, reproducible scoring/replay and rejected field-evidence hypothesis | Merged PR21/23; [protocol](learning-quality.md), [results](quality-results.md), [evidence limits](field-evidence.md). No arm qualifies for unattended extraction |
-| Agent/release rules | SDD-Light, approved feature branches, tests/review and explicit merge approvals | [AGENTS](../AGENTS.md), [SDD-Light](../.github/SDD-LIGHT.md); publication separately gated |
+| Agent/release rules | Agentic Development Framework, approved feature branches, tests/review and explicit merge approvals | [AGENTS](../AGENTS.md), [Development guidance](AGENTIC-DEVELOPMENT.md); publication separately gated |
 
 Earlier post-merge validation ran directly on185607a:
 [Learning43294521484](https://github.com/BMWfan/paperless-ai/actions/runs/43294521484).

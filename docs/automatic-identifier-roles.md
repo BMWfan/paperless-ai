@@ -181,7 +181,7 @@ these are inference telemetry from the approved experiment, **not Codex task-tok
 or billing counters**. CPU differences, same-author templates and non-independent
 temperature0 seeds limit inference; no production/OCR/hosted-provider claim.
 
-## SPEC33 scoped-continuation pilot
+## Historical SPEC33 scoped-continuation pilot
 
 The [PR32 handoff](https://github.com/BMWfan/paperless-ai/pull/32#issuecomment-6908272907)
 applies the main-branch AGENTS/SDD-Light SPEC33 guidance to this existing approved

@@ -1,5 +1,5 @@
 ---
-name: SDD-Light specification
+name: Development specification
 about: Define and verify a scoped development task
 title: "SPEC (S/M/L): "
 ---
