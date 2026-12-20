@@ -62,6 +62,7 @@ with TemporaryDirectory() as directory:
     plan = spec.with_name("plan.md")
     plan.write_text("# Plan\n", encoding="utf-8")
     spec.with_name("research.md").write_text("# Synthetic fixture\n", encoding="utf-8")
+    old_digest = hashlib.sha256(plan.read_bytes()).hexdigest()
     report = validate_spec_artifacts(root)
     assert report.status == "blocked"
     assert report.findings == (("001-pilot", "missing tasks.md"),)
@@ -72,20 +73,30 @@ with TemporaryDirectory() as directory:
         "FR-001"
     ]
 
-    source_path = f"specs/{relative}"
-    digest = hashlib.sha256(spec.read_bytes()).hexdigest()
+    source_path = plan.relative_to(root).as_posix()
+    digest = hashlib.sha256(plan.read_bytes()).hexdigest()
     evidence_link = ObjectiveEvidenceLink(
-        "A1", "T1", source_path, digest, "corrected-spec"
+        "A1", "T1", source_path, digest, "corrected-plan"
     )
     evidence_args = dict(
         objective_id="synthetic-cycle",
         expected_acceptance_ids={"A1"},
         known_task_ids={"T1"},
         changed_source_digests={source_path: digest},
-        required_test_ids={"corrected-spec"},
-        test_results={"corrected-spec": EvidenceOutcome("fixture", "passed")},
+        required_test_ids={"corrected-plan"},
+        test_results={"corrected-plan": EvidenceOutcome("fixture", "passed")},
         required_final_gates={"escaping-path"},
     )
+
+    stale_link = ObjectiveEvidenceLink(
+        "A1", "T1", source_path, old_digest, "corrected-plan"
+    )
+    try:
+        summarize_objective_evidence([stale_link], **evidence_args, final_gate_results={})
+    except ValueError as error:
+        assert "stale" in str(error)
+    else:
+        raise AssertionError("Framework accepted evidence for the original plan")
 
     outside = root / "outside.md"
     spec.rename(outside)
@@ -115,7 +126,7 @@ handover = Handover(
     scope="synthetic Paperless-AI fixture",
     completed=(
         "Missing tasks rejected",
-        "Corrected spec accepted",
+        "Corrected plan accepted and stale evidence rejected",
         "Escaping symlink rejected",
         "Missing final evidence distinguished from passing evidence",
     ),

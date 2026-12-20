@@ -8,9 +8,9 @@ No private access is needed for ordinary Node development, CI or production.
 ## Scope and evidence
 
 Use the active GitHub issue and draft PR as the record. Check related work and
-obtain agreement on the plan and branch. Small changes can use issue sections.
-For medium changes include a specification, plan, ordered tasks and verification.
-For large changes add contracts, compatibility, risks, migration and rollback.
+obtain agreement on the plan and branch. Use the framework
+guidance to scope planning and review to risk. Document compatibility,
+migration and rollback for changes that affect existing installations.
 Keep existing specifications, confirmed learning, unknown-source review and
 configuration compatibility intact.
 
@@ -63,8 +63,9 @@ evidence and handover serialization. A passing fixture grants no acceptance.
 For [#70](https://github.com/BMWfan/paperless-ai/issues/70), retain the reviewed
 instructions from #74, replace the local specification procedure and empty
 lesson store with the framework workflow, then verify the pilot and product
-checks separately. The former local JSON validator, retrieval CLI and templates
-are retired. Existing specifications require no conversion. No replacement
+checks separately. The former local JSON validator, retrieval CLI, size categories and
+specification template are retired. No local code, templates or lesson data
+are imported into the central framework. Existing specifications require no conversion. No replacement
 CLI, native integration or automated learning is enabled.
 
 For updates, verify owner approval and upstream CI for the exact revision,
