@@ -1,7 +1,6 @@
 ## Issue and scope
 
 Closes #
-Size (S, M or L):
 Specification or decision links:
 Owner agreement on the plan:
 Dependencies / target base:
