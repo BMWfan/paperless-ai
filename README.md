@@ -264,6 +264,8 @@ The optional [contract overview](docs/contracts-overview.md) displays explicitly
 
 The dashboard shows the total number of documents visible to the configured Paperless-ngx connection and the numbers without tags, a correspondent or a document type. Select a category to browse matching documents and open them in Paperless-ngx. A document can appear in several categories. The inventory reads the current archive and makes no changes to its documents.
 
+Open **Metadata sync and private review** to preview or save a local snapshot, find possible duplicates and review user-defined dates, holds and recorded signature status. No external signature service, automatic deletion or document merge is involved. See [private inventory and field review](docs/private-inventory.md) for permissions, limits, rollback and the optional strict currency check for monetary AI suggestions.
+
 ### Choosing embeddings for “Ask your archive”
 
 | Option | Notes |

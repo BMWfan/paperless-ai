@@ -8,7 +8,7 @@ import { logger } from '../logger.js';
 import { UserError } from '../util/errors.js';
 import { fetchExternalData } from './externalApi.js';
 import { buildAnalysisPrompt, type BuiltPrompt, type PromptContext } from './prompt.js';
-import { normalizeSuggestion } from './suggestion.js';
+import { enforceCurrencyEvidence } from './currencyEvidence.js';
 import { learningContext } from '../learning/runtime.js';
 
 const log = logger.child({ module: 'analyzer' });
@@ -115,7 +115,7 @@ export async function analyzeContent(ctx: AppContext, rawContent: string, opts: 
     total = { promptTokens: built.promptTokens, completionTokens: completion, totalTokens: built.promptTokens + completion };
   }
   const analysis: AnalysisResult = {
-    suggestion: normalizeSuggestion(parsed),
+    suggestion: enforceCurrencyEvidence(parsed, cfg.processing.customFields, content),
     usage: total,
     model: result.model,
     provider: llm.provider,

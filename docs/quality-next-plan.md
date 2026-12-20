@@ -1,4 +1,6 @@
-# Next quality work: evidence-gated plan
+# Monetary field evidence and historical plan
+
+The [optional strict currency check](private-inventory.md#strict-monetary-suggestions) addresses the observed omission failure. The following record preserves the original planning and measurement context.
 
 [Issue #20](https://github.com/BMWfan/paperless-ai/issues/20) is the first
 quality priority under [#12](https://github.com/BMWfan/paperless-ai/issues/12).

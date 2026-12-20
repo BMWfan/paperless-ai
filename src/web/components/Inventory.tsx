@@ -1,3 +1,4 @@
+import { InventoryCheck } from './InventoryCheck';
 import { useState } from 'react';
 import type { InventoryCategory, InventoryCounts, InventoryPage } from '@shared/api';
 import { get } from '../lib/api';
@@ -70,6 +71,7 @@ export function Inventory() {
           ))}
         </div>
       )}
+      <InventoryCheck />
       {category && <InventoryDocuments key={category} category={category} onClose={() => setCategory(null)} />}
     </Card>
   );

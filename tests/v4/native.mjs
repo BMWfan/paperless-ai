@@ -51,6 +51,11 @@ if (process.argv[2] === 'restart') {
     const cookie = login.headers.get('set-cookie')?.split(';')[0]; assert.ok(cookie);
     const contracts = await ai('/api/contracts', undefined, { Cookie: cookie });
     assert.ok(contracts.documents.some(doc => doc.id === expected.contractDocumentId), 'contract mapping lost across restart');
+    const options = await ai('/api/inventory/options', undefined, { Cookie: cookie });
+    assert.equal(options.selection.review, expected.reviewField);
+    const replay = await ai('/api/inventory/reconcile', { fields: options.selection, snapshotDigest: options.snapshotDigest }, { Cookie: cookie, Origin: fixture.aiUrl });
+    assert.equal(replay.added, 0, 'inventory checkpoint lost across restart');
+    assert.equal(replay.reviews.find(row => row.id === expected.contractDocumentId).values.review, '2032-02-29');
     if (expected.contractEventId) {
       const calendar = await ai('/api/calendar', undefined, { Cookie: cookie });
       assert.ok(calendar.events.some(e => e.id === expected.contractEventId && e.date === '2032-02-29' && e.origin === 'contract-confirmed'), 'confirmed contract snapshot lost across restart');
@@ -243,5 +248,14 @@ assert.deepEqual(await ai('/api/learning/summary'), learningBeforeContracts, 'ca
 assert.equal((await stats()).calls, callsBefore, 'contract confirmation called a model');
 console.log('PASS: explicit native-date confirmation/idempotency/stale-409/retained snapshot/iCal without inference or learning changes.');
 
-fs.writeFileSync(expectedFile, JSON.stringify({ scope: fixture.scope, documentId: document.id, pendingEventId: external.id, contractDocumentId: contractDoc.id, contractEventId: confirmedId, modelCalls: callsBefore, mode: (await ai('/api/learning/settings')).mode }), { mode: 0o600 });
+const inventoryOptions = await ai('/api/inventory/options', undefined, session);
+const reconcile = { fields: { review: fields.date.id }, snapshotDigest: inventoryOptions.snapshotDigest, rebuild: true };
+const previewInventory = await ai('/api/inventory/reconcile', reconcile, session);
+const inventorySnapshot = await ai('/api/inventory/reconcile', { ...reconcile, preview: false, previewToken: previewInventory.previewToken }, session);
+assert.equal(inventorySnapshot.reviews.find(item => item.id === contractDoc.id).values.review, '2032-02-29');
+const delta = await ai('/api/inventory/reconcile', { ...reconcile, rebuild: false }, session);
+assert.equal(delta.added, 0);
+assert.deepEqual(await ai('/api/learning/summary'), learningBeforeContracts, 'inventory changed learning');
+assert.equal((await stats()).calls, callsBefore);
+fs.writeFileSync(expectedFile, JSON.stringify({ reviewField: fields.date.id, scope: fixture.scope, documentId: document.id, pendingEventId: external.id, contractDocumentId: contractDoc.id, contractEventId: confirmedId, modelCalls: callsBefore, mode: (await ai('/api/learning/settings')).mode }), { mode: 0o600 });
 console.log('PASS: external metadata stayed pending in automatic mode; learned pattern extracted NEW-99 instead of copying NEW-42.');
