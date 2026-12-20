@@ -85,6 +85,11 @@ test('the inventory opens matching documents in Paperless-ngx', async ({ page, r
   await login(page);
   const info = await (await request.get('/__demo/info')).json() as { paperlessUrl: string };
   await expect(page.getByRole('heading', { name: 'Document inventory' })).toBeVisible();
+  await page.getByText('Metadata sync and private review').click();
+  await page.getByRole('button', { name: 'Preview changes' }).click();
+  await expect(page.getByText(/Preview only ·/)).toBeVisible();
+  await page.getByRole('button', { name: 'Sync metadata' }).click();
+  await expect(page.getByText(/Snapshot saved ·/)).toBeVisible();
   await page.getByRole('button', { name: /^Without tags/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Without tags' });
   const document = dialog.getByRole('link').first();

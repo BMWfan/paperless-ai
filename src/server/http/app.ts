@@ -24,6 +24,7 @@ import { endEventStreams, HttpProblem } from './helpers.js';
 import { systemRoutes } from '../routes/system.js';
 import { settingsRoutes } from '../routes/settings.js';
 import { processingRoutes } from '../routes/processing.js';
+import { inventoryRoutes } from '../routes/inventory.js';
 import { documentRoutes } from '../routes/documents.js';
 import { ragRoutes } from '../routes/rag.js';
 import { ocrRoutes } from '../routes/ocr.js';
@@ -191,6 +192,7 @@ export async function buildApp(services: Services, opts: AppOptions = {}): Promi
   await app.register(settingsRoutes(services));
   await app.register(processingRoutes(services));
   await app.register(documentRoutes(services));
+  await app.register(inventoryRoutes(services));
   await app.register(learningRoutes(services));
   await app.register(contractCalendarRoutes(services));
   await app.register(contractRoutes(services));

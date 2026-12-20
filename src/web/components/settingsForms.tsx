@@ -686,7 +686,7 @@ export function CustomFieldsSection({ draft, set, locked }: SectionProps) {
             <Field label="Currency">
               <Select
                 value={f.currency ?? ''}
-                disabled={disabled || f.type !== 'monetary'}
+                disabled={disabled || f.type !== 'monetary' || f.requireExplicitCurrency}
                 onChange={(e) => update(fields.map((x, j) => (j === i ? { ...x, currency: e.target.value || undefined } : x)))}
               >
                 <option value="">–</option>
@@ -697,9 +697,16 @@ export function CustomFieldsSection({ draft, set, locked }: SectionProps) {
                 ))}
               </Select>
             </Field>
-            <Field label="Hint for the AI (optional)">
-              <Input value={f.description} disabled={disabled} onChange={(e) => update(fields.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)))} placeholder="Total amount incl. VAT" />
-            </Field>
+            <div className="space-y-2">
+              {f.type === 'monetary' && <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={!!f.requireExplicitCurrency} disabled={disabled}
+                  onChange={e => update(fields.map((x, j) => j === i ? { ...x, requireExplicitCurrency: e.target.checked } : x))} />
+                Require an explicit currency on the current charge (no AI fallback)
+              </label>}
+              <Field label="Hint for the AI (optional)">
+                <Input value={f.description} disabled={disabled} onChange={(e) => update(fields.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)))} placeholder="Total amount incl. VAT" />
+              </Field>
+            </div>
             <div className="flex gap-1 pb-0.5">
               <Button size="sm" variant="ghost" disabled={disabled || i === 0} onClick={() => move(i, -1)} aria-label="Move up">
                 <ArrowUp className="size-3.5" />

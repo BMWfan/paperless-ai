@@ -17,7 +17,7 @@ const selection = z.object({
   fields: z.object({ number: fieldId, party: fieldId, start: fieldId, end: fieldId, cancelBy: fieldId }).strict().prefault({}),
 }).strict();
 const emptyFields = () => Object.fromEntries(CONTRACT_ROLES.map(role => [role, null])) as ContractConfig['fields'];
-const mappingDigest = (sourceUrl: string, types: { id: number; name: string }[], fields: PaperlessCustomField[]) => createHash('sha256')
+export const mappingDigest = (sourceUrl: string, types: { id: number; name: string }[], fields: PaperlessCustomField[]) => createHash('sha256')
   .update(JSON.stringify({ sourceUrl, types: types.map(({ id, name }) => ({ id, name })).sort((a, b) => a.id - b.id),
     fields: fields.map(({ id, name, data_type }) => ({ id, name, data_type })).sort((a, b) => a.id - b.id) })).digest('hex');
 export function contractCell(role: ContractRole, config: ContractConfig, definitions: PaperlessCustomField[], doc: PaperlessDocument): ContractCell {

@@ -86,6 +86,7 @@ export const promptRuleSchema = z.object({
 export const customFieldSchema = z.object({
   name: z.string().trim().min(1).max(128),
   type: z.enum(CUSTOM_FIELD_TYPES).default('string'),
+  requireExplicitCurrency: z.boolean().optional(),
   currency: z
     .string()
     .trim()

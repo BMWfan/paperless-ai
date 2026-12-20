@@ -169,7 +169,9 @@ function fieldHint(c: CustomFieldConfig, ctx: PromptContext): string {
     select: options?.length ? `exactly one of: ${options.map((o) => JSON.stringify(o)).join(', ')}` : 'one of the options of this field',
     integer: 'whole number without units or grouping separators',
     float: 'decimal number with "." as decimal separator',
-    monetary: `amount as decimal number with "." as decimal separator and no grouping separators; retain the actual three-letter currency code if stated, never change it to a default${c.currency ? ` (default currency ${c.currency}, only when the document does not state one)` : ''}`,
+    monetary: c.requireExplicitCurrency
+      ? 'Only the current payable amount with its explicit three-letter currency in the same clause. Omit if ambiguous, historical, paid or missing a code. Never use a default.'
+      : `amount as decimal number with "." as decimal separator and no grouping separators; retain the actual three-letter currency code if stated, never change it to a default${c.currency ? ` (default currency ${c.currency}, only when the document does not state one)` : ''}`,
     date: 'date as YYYY-MM-DD',
     boolean: '"true" or "false"',
     url: 'URL',

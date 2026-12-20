@@ -5,6 +5,14 @@ Use the [Agentic Development Framework](AGENTIC-DEVELOPMENT.md) and
 combines #67, its identical draft #68 and the learning status from #69.
 Implementation, merge, publication and deployment require separate approval.
 
+## Implemented private-use scope
+
+See [private inventory and field review](private-inventory.md) for the shared
+checkpoint, duplicate candidates, calendar provenance, German private review
+and hold fields, locally recorded signature status and strict monetary evidence.
+The planning record below describes the earlier baseline. External services,
+statutory retention rules and automatic document actions remain excluded.
+
 ## Learning and metadata (#12)
 
 **First priority is [#20](https://github.com/BMWfan/paperless-ai/issues/20).**
@@ -60,7 +68,7 @@ Delivered and integrated:
 - guarded native coexistence with real restart/upgrade verification,
 - isolated synthetic CI and published CPU test build.
 
-## Document lifecycle (#44)
+## Document lifecycle (#44) — planning baseline
 
 The following slices are already integrated and must not be reimplemented:
 
