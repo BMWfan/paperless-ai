@@ -1,5 +1,9 @@
 # Development rules
 
+For implementation tasks use the [shared ADF skill](.agents/skills/adf/SKILL.md)
+and the pinned native session launcher. Apply the same checks to every coding
+agent. Record any unavailable native steps and retain all project gates.
+
 - Inspect architecture and existing implementation before changing code.
 - Develop Paperless-AI in this fork. Use unmodified official Paperless-ngx images as integration-test counterparts; do not patch ngx source here. Distinguish expected native behavior from fork defects. For a reproducible upstream defect, check for existing reports and file a focused upstream issue with synthetic reproduction, versions and evidence; do not expose secrets or production data.
 - Follow the [Agentic Development Framework guidance](docs/AGENTIC-DEVELOPMENT.md) and [reviewed instructions](.github/copilot-instructions.md). Work only on the feature branch approved for the task. Never work on or push to `main`.
