@@ -90,6 +90,25 @@ class WorkflowPolicy(unittest.TestCase):
         self.assertIn('--gpt41', audit['run'])
         self.assertNotIn('secrets.', str(audit))
 
+    def test_live_currency_v2_keeps_manual_gate_and_source_preservation(self):
+        doc = workflow('model-regression.yml')
+        self.assertIn('currency-stages-v2', doc['on']['workflow_dispatch']['inputs']['mode']['options'])
+        self.assertEqual(doc['permissions'], {'contents': 'read'})
+        job = doc['jobs']['measure']
+        self.assertEqual(job['environment'], 'model-regression')
+        self.assertIn('github.run_attempt == 1', job['if'])
+        steps = job['steps']
+        source = next(s for s in steps if s.get('with', {}).get('path') == 'model-regression-report.json')
+        audit = next(s for s in steps if 'audit-currency-live.mjs' in s.get('run', ''))
+        self.assertLess(steps.index(source), steps.index(audit))
+        self.assertEqual(source['if'], 'always()')
+        self.assertIn('always()', audit['if'])
+        self.assertIn("inputs.mode == 'currency-stages-v2'", audit['if'])
+        self.assertIn('--emit-source', audit['run'])
+        self.assertNotIn('secrets.', str(audit))
+        self.assertTrue(any('currency-live-cli.test.ts' in s.get('run', '') for s in steps))
+        self.assertEqual(sum('secrets.' in str(s) for s in steps), 1)
+
     def test_discord_removed_and_main_is_actually_tested(self):
         self.assertFalse((ROOT / '.github/workflows/release-to-discord.yml').exists())
         self.assertIn('main', workflow('learning-e2e.yml')['on']['push']['branches'])

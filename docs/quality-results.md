@@ -130,5 +130,5 @@ failures per30 documents. A retains6/10 with16 wrong IDs in both seeds and0
 protocol failures. Raw role claims also misidentify non-identifiers/historical
 sources; structural output constraints do not establish semantic ownership.
 No model, prompt or production behavior is promoted. Original bytes, source/ZIP
-hashes and raw/accepted/per-field/cohort results remain available. SPEC33's separate
+hashes and raw/accepted/per-field/cohort results remain available. The separate
 Codex usage pilot is UNMEASURED and is not an accuracy or token-savings result.

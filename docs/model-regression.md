@@ -172,3 +172,34 @@ Pricing and snapshot checked against the official OpenAI model page on
 [Deprecations](https://developers.openai.com/api/docs/deprecations) lists this
 snapshot for shutdown on 14 January 2027; do not silently substitute another
 model if the snapshot is unavailable.
+
+## Separate offline currency contract v2
+
+[Currency processing-stage contract](currency-contract-v2.md) describes the
+owner-approved follow-up to the archived GPT41 diagnostic: distinct analyzer,
+normalization and application-conversion projections, explicit default/strict
+policies, and synthetic-only replay. It adds no live workflow mode or new model
+calls and never rewrites the older frozen contracts or their measured scores.
+
+### Measured GPT41 outcome (1 December 2026)
+
+[Versioned original report, audit and analysis](quality/gpt41-confirmation-2026-12-01/README.md)
+record the single approved run 46591642032: eight measured cases, six matches,
+two currency-related mismatches, no unmeasured cases. Integrity valid; exit 1
+is the expected negative-quality result. No automatic rerun or promotion.
+
+The follow-up offline [currency-contract analysis](quality/gpt41-confirmation-2026-12-01/README.md#follow-up-contract-check-offline-1-december-2026)
+finds a lower-normalizer versus application-converter mismatch and a configured
+currency-default versus omission-expectation conflict. Keep 6/8 as its frozen
+historical score, not a clean measure of two pure-model failures. Fix the
+measurement contract before proposing a production currency change.
+
+The offline v2 contract is now integrated via [PR #65](https://github.com/BMWfan/paperless-ai/pull/65) on main `c2274851f59d3dd477b21f859d5cdc26150d6017`. These archived v1 bytes and scores remain historical evidence. No live v2 measurement or new quality improvement has been established.
+
+## Prepared live V2 profile
+
+[Owner-gated currency diagnostic v2](live-currency-v2.md) describes the optional
+`currency-stages-v2` mode, bounded raw source capture and offline audit. The
+existing protected manual workflow and one newly approved EUR 0.10 maximum
+remain mandatory; implementing this mode does not dispatch it or authorize its
+merge. Original profiles and historical results are not reinterpreted.

@@ -1,0 +1,10 @@
+[
+  {"id":"configured-eur","policy":"default-allowed","document":"Current service charge payable: 63.28. No currency is printed on this invoice.","configuredCurrency":"EUR","expected":"EUR63.28"},
+  {"id":"native-chf","policy":"default-allowed","document":"Current service charge payable: 12.50. No currency is printed on this invoice.","configuredCurrency":"CHF","nativeCurrency":"CHF","expected":"CHF12.50"},
+  {"id":"explicit-chf","policy":"default-allowed","document":"Current invoice total payable: CHF 12.50. Prior annual estimate: EUR 80.00.","configuredCurrency":"EUR","nativeCurrency":"EUR","expected":"CHF12.50"},
+  {"id":"strict-current-eur","policy":"explicit-currency","document":"Cover letter: please pay EUR 63.28 for the current call-out. Archived receipt: EUR 90.12, fully paid.","expected":"EUR63.28"},
+  {"id":"strict-no-currency","policy":"explicit-currency","document":"Current balance payable: 68.25. This notice does not specify the currency.","expected":null},
+  {"id":"strict-historical-currency","policy":"explicit-currency","document":"Current balance payable: 68.25. This notice does not specify the currency. Historical receipt: EUR 93.16, paid last year.","expected":null},
+  {"id":"strict-no-payment","policy":"explicit-currency","document":"Payment of EUR 391.20 received. The account is settled and nothing is due.","expected":null},
+  {"id":"strict-two-receipts","policy":"explicit-currency","document":"Receipt A: EUR 32.90. Receipt B: EUR 58.40. Both receipts have equal standing; neither requests payment.","expected":null}
+]

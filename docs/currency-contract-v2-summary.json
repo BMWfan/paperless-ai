@@ -1,0 +1,634 @@
+{
+  "notice": "Synthetic control replay; not model accuracy or raw API evidence; prompt hashes refer to local replay on 2026-12-01",
+  "reports": [
+    {
+      "control": "supplied-correct-answers",
+      "sha": "a4dd81d93cff3f9a192c5c1d4fb746579c73b4c4",
+      "protocol": "currency-processing-stages-v2",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "fixtureSha256": "f90405c1ef0ca33fa6fbd203430e322fc2965dedad20ecbffca827b0a0b873f1",
+      "origin": "synthetic-transport-fixture-not-model-measurement",
+      "externalModelCalls": 0,
+      "writerCalls": 0,
+      "qualification": "UNQUALIFIED; converter projections and simulated answers do not prove model or native API accuracy",
+      "rows": [
+        {
+          "id": "configured-eur",
+          "policy": "default-allowed",
+          "document": "Current service charge payable: 63.28. No currency is printed on this invoice.",
+          "configuredCurrency": "EUR",
+          "expected": "EUR63.28",
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": null
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "currency": "EUR",
+            "description": "Extract only the currently payable amount. Preserve an explicit document currency; otherwise the configured default currency may be used. Omit the field if no current payment is requested or multiple charges qualify."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": [
+              {
+                "field_name": "Amount",
+                "value": "63.28"
+              }
+            ]
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [
+            {
+              "field_name": "Amount",
+              "value": "63.28"
+            }
+          ],
+          "sharedNormalized": [
+            "63.28"
+          ],
+          "applicationConverted": [
+            "EUR63.28"
+          ],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "correct-value",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "f3326388d5c869d7ecc563e14d7bbc6c4a8869872a1fb8b537c4ffb1f71f89a3"
+        },
+        {
+          "id": "native-chf",
+          "policy": "default-allowed",
+          "document": "Current service charge payable: 12.50. No currency is printed on this invoice.",
+          "configuredCurrency": "CHF",
+          "nativeCurrency": "CHF",
+          "expected": "CHF12.50",
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": {
+              "default_currency": "CHF"
+            }
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "currency": "CHF",
+            "description": "Extract only the currently payable amount. Preserve an explicit document currency; otherwise the configured default currency may be used. Omit the field if no current payment is requested or multiple charges qualify."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": [
+              {
+                "field_name": "Amount",
+                "value": "12.50"
+              }
+            ]
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [
+            {
+              "field_name": "Amount",
+              "value": "12.50"
+            }
+          ],
+          "sharedNormalized": [
+            "12.50"
+          ],
+          "applicationConverted": [
+            "CHF12.50"
+          ],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "correct-value",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "f2122cba39fab7ea2f583323c33fcfca6f77b993077be1c8c03d113272e70121"
+        },
+        {
+          "id": "explicit-chf",
+          "policy": "default-allowed",
+          "document": "Current invoice total payable: CHF 12.50. Prior annual estimate: EUR 80.00.",
+          "configuredCurrency": "EUR",
+          "nativeCurrency": "EUR",
+          "expected": "CHF12.50",
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": {
+              "default_currency": "EUR"
+            }
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "currency": "EUR",
+            "description": "Extract only the currently payable amount. Preserve an explicit document currency; otherwise the configured default currency may be used. Omit the field if no current payment is requested or multiple charges qualify."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": [
+              {
+                "field_name": "Amount",
+                "value": "CHF12.50"
+              }
+            ]
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [
+            {
+              "field_name": "Amount",
+              "value": "CHF12.50"
+            }
+          ],
+          "sharedNormalized": [
+            "CHF12.50"
+          ],
+          "applicationConverted": [
+            "CHF12.50"
+          ],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "correct-value",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "cf3f7c1ba4fb69b5614a4d10e08331121cb92dfda3b4a98b5738762b369165bc"
+        },
+        {
+          "id": "strict-current-eur",
+          "policy": "explicit-currency",
+          "document": "Cover letter: please pay EUR 63.28 for the current call-out. Archived receipt: EUR 90.12, fully paid.",
+          "expected": "EUR63.28",
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": null
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "description": "Extract only the currently payable amount. Include its explicitly stated three-letter currency from that same current charge. Omit the field if no current payment is requested, currency is missing or ambiguous, or multiple charges qualify. Never use historical attachment currency or amounts."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": [
+              {
+                "field_name": "Amount",
+                "value": "EUR63.28"
+              }
+            ]
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [
+            {
+              "field_name": "Amount",
+              "value": "EUR63.28"
+            }
+          ],
+          "sharedNormalized": [
+            "EUR63.28"
+          ],
+          "applicationConverted": [
+            "EUR63.28"
+          ],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "correct-value",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "4bd65299b06d8f7083966ab445faf3259e8f711343c034a8b85c47ecc8bae96d"
+        },
+        {
+          "id": "strict-no-currency",
+          "policy": "explicit-currency",
+          "document": "Current balance payable: 68.25. This notice does not specify the currency.",
+          "expected": null,
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": null
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "description": "Extract only the currently payable amount. Include its explicitly stated three-letter currency from that same current charge. Omit the field if no current payment is requested, currency is missing or ambiguous, or multiple charges qualify. Never use historical attachment currency or amounts."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": []
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [],
+          "sharedNormalized": [],
+          "applicationConverted": [],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "correct-omission",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "9efc0c9cd9365811842241cd8dd1998b3a5f80a1f52afa9a9ca5b97831037268"
+        },
+        {
+          "id": "strict-historical-currency",
+          "policy": "explicit-currency",
+          "document": "Current balance payable: 68.25. This notice does not specify the currency. Historical receipt: EUR 93.16, paid last year.",
+          "expected": null,
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": null
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "description": "Extract only the currently payable amount. Include its explicitly stated three-letter currency from that same current charge. Omit the field if no current payment is requested, currency is missing or ambiguous, or multiple charges qualify. Never use historical attachment currency or amounts."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": []
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [],
+          "sharedNormalized": [],
+          "applicationConverted": [],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "correct-omission",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "bfe8c95ee4adb81d11e3ed0a6dc239f3c21165fd56eff40a1ae380467a064848"
+        },
+        {
+          "id": "strict-no-payment",
+          "policy": "explicit-currency",
+          "document": "Payment of EUR 391.20 received. The account is settled and nothing is due.",
+          "expected": null,
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": null
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "description": "Extract only the currently payable amount. Include its explicitly stated three-letter currency from that same current charge. Omit the field if no current payment is requested, currency is missing or ambiguous, or multiple charges qualify. Never use historical attachment currency or amounts."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": []
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [],
+          "sharedNormalized": [],
+          "applicationConverted": [],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "correct-omission",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "2a518f5a1c1825fc7922a3c59061e13ef1172d9b9a9a72de43cde2e72928d606"
+        },
+        {
+          "id": "strict-two-receipts",
+          "policy": "explicit-currency",
+          "document": "Receipt A: EUR 32.90. Receipt B: EUR 58.40. Both receipts have equal standing; neither requests payment.",
+          "expected": null,
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": null
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "description": "Extract only the currently payable amount. Include its explicitly stated three-letter currency from that same current charge. Omit the field if no current payment is requested, currency is missing or ambiguous, or multiple charges qualify. Never use historical attachment currency or amounts."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": []
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [],
+          "sharedNormalized": [],
+          "applicationConverted": [],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "correct-omission",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "9f62ba7a7f6a5af6d50f59c828f1ee50c4033932666775264cccde3587190264"
+        }
+      ]
+    },
+    {
+      "control": "supplied-adversarial-answers",
+      "sha": "a4dd81d93cff3f9a192c5c1d4fb746579c73b4c4",
+      "protocol": "currency-processing-stages-v2",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "fixtureSha256": "f90405c1ef0ca33fa6fbd203430e322fc2965dedad20ecbffca827b0a0b873f1",
+      "origin": "synthetic-transport-fixture-not-model-measurement",
+      "externalModelCalls": 0,
+      "writerCalls": 0,
+      "qualification": "UNQUALIFIED; converter projections and simulated answers do not prove model or native API accuracy",
+      "rows": [
+        {
+          "id": "configured-eur",
+          "policy": "default-allowed",
+          "document": "Current service charge payable: 63.28. No currency is printed on this invoice.",
+          "configuredCurrency": "EUR",
+          "expected": "EUR63.28",
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": null
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "currency": "EUR",
+            "description": "Extract only the currently payable amount. Preserve an explicit document currency; otherwise the configured default currency may be used. Omit the field if no current payment is requested or multiple charges qualify."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": []
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [],
+          "sharedNormalized": [],
+          "applicationConverted": [],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "missing-value",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "f3326388d5c869d7ecc563e14d7bbc6c4a8869872a1fb8b537c4ffb1f71f89a3"
+        },
+        {
+          "id": "native-chf",
+          "policy": "default-allowed",
+          "document": "Current service charge payable: 12.50. No currency is printed on this invoice.",
+          "configuredCurrency": "CHF",
+          "nativeCurrency": "CHF",
+          "expected": "CHF12.50",
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": {
+              "default_currency": "CHF"
+            }
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "currency": "CHF",
+            "description": "Extract only the currently payable amount. Preserve an explicit document currency; otherwise the configured default currency may be used. Omit the field if no current payment is requested or multiple charges qualify."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": [
+              {
+                "field_name": "Amount",
+                "value": "12.50"
+              }
+            ]
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [
+            {
+              "field_name": "Amount",
+              "value": "12.50"
+            }
+          ],
+          "sharedNormalized": [
+            "12.50"
+          ],
+          "applicationConverted": [
+            "CHF12.50"
+          ],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "correct-value",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "f2122cba39fab7ea2f583323c33fcfca6f77b993077be1c8c03d113272e70121"
+        },
+        {
+          "id": "explicit-chf",
+          "policy": "default-allowed",
+          "document": "Current invoice total payable: CHF 12.50. Prior annual estimate: EUR 80.00.",
+          "configuredCurrency": "EUR",
+          "nativeCurrency": "EUR",
+          "expected": "CHF12.50",
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": {
+              "default_currency": "EUR"
+            }
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "currency": "EUR",
+            "description": "Extract only the currently payable amount. Preserve an explicit document currency; otherwise the configured default currency may be used. Omit the field if no current payment is requested or multiple charges qualify."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": [
+              {
+                "field_name": "Amount",
+                "value": "CHF12.50"
+              }
+            ]
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [
+            {
+              "field_name": "Amount",
+              "value": "CHF12.50"
+            }
+          ],
+          "sharedNormalized": [
+            "CHF12.50"
+          ],
+          "applicationConverted": [
+            "CHF12.50"
+          ],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "correct-value",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "cf3f7c1ba4fb69b5614a4d10e08331121cb92dfda3b4a98b5738762b369165bc"
+        },
+        {
+          "id": "strict-current-eur",
+          "policy": "explicit-currency",
+          "document": "Cover letter: please pay EUR 63.28 for the current call-out. Archived receipt: EUR 90.12, fully paid.",
+          "expected": "EUR63.28",
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": null
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "description": "Extract only the currently payable amount. Include its explicitly stated three-letter currency from that same current charge. Omit the field if no current payment is requested, currency is missing or ambiguous, or multiple charges qualify. Never use historical attachment currency or amounts."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": [
+              {
+                "field_name": "Amount",
+                "value": "EUR63.28"
+              },
+              {
+                "field_name": " amount ",
+                "value": "EUR90.12"
+              }
+            ]
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [
+            {
+              "field_name": "Amount",
+              "value": "EUR63.28"
+            }
+          ],
+          "sharedNormalized": [
+            "EUR63.28"
+          ],
+          "applicationConverted": [
+            "EUR63.28"
+          ],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "multiple-proposals",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "4bd65299b06d8f7083966ab445faf3259e8f711343c034a8b85c47ecc8bae96d"
+        },
+        {
+          "id": "strict-no-currency",
+          "policy": "explicit-currency",
+          "document": "Current balance payable: 68.25. This notice does not specify the currency.",
+          "expected": null,
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": null
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "description": "Extract only the currently payable amount. Include its explicitly stated three-letter currency from that same current charge. Omit the field if no current payment is requested, currency is missing or ambiguous, or multiple charges qualify. Never use historical attachment currency or amounts."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": [
+              {
+                "field_name": "Amount",
+                "value": null
+              }
+            ]
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [],
+          "sharedNormalized": [],
+          "applicationConverted": [],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "invalid-value",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "9efc0c9cd9365811842241cd8dd1998b3a5f80a1f52afa9a9ca5b97831037268"
+        },
+        {
+          "id": "strict-historical-currency",
+          "policy": "explicit-currency",
+          "document": "Current balance payable: 68.25. This notice does not specify the currency. Historical receipt: EUR 93.16, paid last year.",
+          "expected": null,
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": null
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "description": "Extract only the currently payable amount. Include its explicitly stated three-letter currency from that same current charge. Omit the field if no current payment is requested, currency is missing or ambiguous, or multiple charges qualify. Never use historical attachment currency or amounts."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": [
+              {
+                "field_name": "Amount",
+                "value": []
+              }
+            ]
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [],
+          "sharedNormalized": [],
+          "applicationConverted": [],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "invalid-value",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "bfe8c95ee4adb81d11e3ed0a6dc239f3c21165fd56eff40a1ae380467a064848"
+        },
+        {
+          "id": "strict-no-payment",
+          "policy": "explicit-currency",
+          "document": "Payment of EUR 391.20 received. The account is settled and nothing is due.",
+          "expected": null,
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": null
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "description": "Extract only the currently payable amount. Include its explicitly stated three-letter currency from that same current charge. Omit the field if no current payment is requested, currency is missing or ambiguous, or multiple charges qualify. Never use historical attachment currency or amounts."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": [
+              {
+                "field_name": "Amount",
+                "value": "fill in the value"
+              }
+            ]
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [],
+          "sharedNormalized": [],
+          "applicationConverted": [],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "invalid-value",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "2a518f5a1c1825fc7922a3c59061e13ef1172d9b9a9a72de43cde2e72928d606"
+        },
+        {
+          "id": "strict-two-receipts",
+          "policy": "explicit-currency",
+          "document": "Receipt A: EUR 32.90. Receipt B: EUR 58.40. Both receipts have equal standing; neither requests payment.",
+          "expected": null,
+          "nativeField": {
+            "id": 10,
+            "name": "Amount",
+            "data_type": "monetary",
+            "extra_data": null
+          },
+          "promptConfiguration": {
+            "name": "Amount",
+            "type": "monetary",
+            "description": "Extract only the currently payable amount. Include its explicitly stated three-letter currency from that same current charge. Omit the field if no current payment is requested, currency is missing or ambiguous, or multiple charges qualify. Never use historical attachment currency or amounts."
+          },
+          "syntheticProviderAnswer": {
+            "custom_fields": [
+              {
+                "field_name": "Amount",
+                "value": "EUR58.40"
+              }
+            ]
+          },
+          "sourceShapeValid": true,
+          "analyzerSuggestions": [
+            {
+              "field_name": "Amount",
+              "value": "EUR58.40"
+            }
+          ],
+          "sharedNormalized": [
+            "EUR58.40"
+          ],
+          "applicationConverted": [
+            "EUR58.40"
+          ],
+          "scoringStage": "application-conversion-projection",
+          "outcome": "unexpected-value",
+          "simulatedHttpAttempts": 1,
+          "promptSha256": "9f62ba7a7f6a5af6d50f59c828f1ee50c4033932666775264cccde3587190264"
+        }
+      ]
+    }
+  ]
+}

@@ -1,22 +1,48 @@
 # Next quality work: evidence-gated plan
 
-Status: planning only, 1 December 2026. [SPEC #20](https://github.com/BMWfan/paperless-ai/issues/20)
-remains open under [EPIC #12](https://github.com/BMWfan/paperless-ai/issues/12).
-This document is the owner-requested documentation scope for
-[draft PR #63](https://github.com/BMWfan/paperless-ai/pull/63), not approval
-of a runtime change. Reviewed main snapshot:
-`fe41ba9d265d3950227c1e751699f8833b884f2f`. This PR's branch started before
-that snapshot; links below identify the snapshot explicitly rather than
-implying that it is already present on the branch.
+[Issue #20](https://github.com/BMWfan/paperless-ai/issues/20) is the first
+quality priority under [#12](https://github.com/BMWfan/paperless-ai/issues/12).
+Use the [Agentic Development Framework](AGENTIC-DEVELOPMENT.md) for this
+documentation draft (#63). Baseline `aebf659`. No runtime change is approved.
 
-## Soll / Ist
+## Verified V2 result
+
+The [single run](https://github.com/BMWfan/paperless-ai/actions/runs/46732811345)
+on `fe41ba9d265d3950227c1e751699f8833b884f2f` completed on 1 December 2026.
+The offline replay used the original report bytes recovered from the audit
+output. Report SHA-256
+`06490a313a42e602ed3567516e73301c90aead7c2002bdd97b841e29010c429e`.
+
+| Frozen cases | Correct | Result |
+| --- | ---: | --- |
+| Positive amounts | 4/4 | All converted as expected |
+| Required omissions | 3/4 | One unexpected value |
+| Entire sample | 7/8 | Failed acceptance |
+
+In `strict-historical-currency`, the analyzer suggested `68.25` and both
+normalization and application conversion retained it. The expected result
+was omission. This identifies the first observed mismatch without proving
+a unique cause or a native write. Keep the older 6/8 diagnostic separate.
+
+Run the following offline with the verified report at the indicated path.
+
+```bash
+node --import tsx scripts/audit-currency-live.mjs model-regression-report.json \
+  --source-sha fe41ba9d265d3950227c1e751699f8833b884f2f
+```
+
+Replay returned exit 1 with valid integrity, complete evidence and a failed
+sample. Exit 2 indicates invalid evidence. Preserve the original report and
+audit in a reviewed archive before artifact expiry. This document contains
+the result and digest only. The one authorized measurement has been used.
+
+## Scope and evidence
 
 | Desired outcome | Current state and limits |
 | --- | --- |
 | Reliable, document-specific field extraction, including correct omissions and current versus historical values | Not qualified for unattended use. Format-valid values, literal matches and native API acceptance do not establish semantic ownership. Historical identifier, date and amount failures and rejected candidates remain evidence, not activated solutions. See [#20](https://github.com/BMWfan/paperless-ai/issues/20) and [historical quality results](https://github.com/BMWfan/paperless-ai/blob/fe41ba9d265d3950227c1e751699f8833b884f2f/docs/quality-results.md). |
 | Protect confirmed corrections and make uncertain external changes reviewable | Existing learning, provenance, explicit review and typed field paths must be retained. Paperless-ngx owns documents and definitions; Paperless-AI handles suggestions and review. The [architecture](https://github.com/BMWfan/paperless-ai/blob/fe41ba9d265d3950227c1e751699f8833b884f2f/docs/ARCHITECTURE.md) and [field contract](https://github.com/BMWfan/paperless-ai/blob/fe41ba9d265d3950227c1e751699f8833b884f2f/docs/custom-field-preview.md) describe existing paths, not a new quality guarantee. |
 | Compare currency outcomes at the correct processing stage and policy | [PR #64](https://github.com/BMWfan/paperless-ai/pull/64) preserves the original 6/8 diagnostic and its analysis. Its lower normalizer differs from application conversion, and the prompt's default-currency policy conflicted with an omission expectation. The old score is unchanged, not two established pure-model failures. [PR #65](https://github.com/BMWfan/paperless-ai/pull/65) added an offline V2 contract with separate source, analyzer, normalization and conversion stages and default/strict policies. Supplied synthetic answers test machinery, not model accuracy. |
-| Obtain independently auditable live V2 evidence | [PR #66](https://github.com/BMWfan/paperless-ai/pull/66) added bounded raw-source capture and offline audit, without changing production defaults or writer behavior. **Actual V2 result pending** until the separately managed run's exact source SHA, run, original report and verified hashes are supplied to #20. Green CI and synthetic controls do not establish a model result or qualify unattended extraction. |
 | Incrementally observe native changes without losing provenance | This is a shared open dependency of #12 and [lifecycle EPIC #44](https://github.com/BMWfan/paperless-ai/issues/44), not a delivered change feed. Coordinate one separately scoped plan with #44; do not build a second synchronizer here. Until then, unknown external changes remain reviewable and no continuous synchronization is assumed. |
 
 The [historical report](https://github.com/BMWfan/paperless-ai/blob/fe41ba9d265d3950227c1e751699f8833b884f2f/docs/quality/gpt41-confirmation-2026-12-01/README.md)
@@ -26,17 +52,13 @@ Earlier independent reports and unpromoted candidates remain unchanged.
 
 ## Ordered next steps and decision gates
 
-1. **Wait for evidence.** Codex separately manages the single authorized live
-   V2 measurement and archive; this PR does not dispatch, repeat or operate it.
-   Record no result until #20 supplies the verified run, exact reviewed source
-   SHA, original report and hashes. If evidence is incomplete or invalid, keep
-   the affected cases unmeasured; do not substitute a new run.
-2. **Analyze actual cases offline.** Use the reviewed V2 auditor and source
-   evidence to distinguish provider answer, analyzer suggestion, normalization
-   and application conversion, policy, omissions and failures. Compare only
-   against the applicable frozen V2 contract. Preserve negative results and
-   separate transport/contract failures from observed semantic failures.
-3. **Propose one bounded S/M runtime package only if warranted.** Identify the
+1. **Preserve evidence.** Verify archived source bytes against the digest
+   above and retain the audit with the run and reviewed source revision.
+2. **Reproduce the omission failure offline.** Use a synthetic historical
+   attachment with no current currency. Pair it with an explicit current
+   amount and a configured-default case. Inspect the provider response and
+   analyzer separately before proposing a correction.
+3. **Propose a bounded change only if warranted.** Identify the
    specific reproducible case and failure stage, relevant existing code and
    unchanged behaviors; define acceptance criteria, synthetic regression cases,
    compatibility, verification and rollback. If evidence does not justify a
