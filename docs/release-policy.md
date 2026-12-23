@@ -22,7 +22,11 @@ The application and Learning Engine behavior are unchanged.
 
 ## Fail-closed publication path
 
-`manualPush.yml` only accepts dispatches from main. `tag` is an existing version
+`manualPush.yml` only accepts dispatches from main of the original BMWfan repository
+(ID `1356851836`). The existing installation image `ghcr.io/bmwfan/paperless-ai`
+is deliberately independent of the GitHub repository name. Both publication and
+paid model measurement retain their repository identity gates after a rename.
+No image is republished as part of the repository migration. `tag` is an existing version
 tag such as `v1.2.3` (optional prerelease suffix), not an arbitrary Docker tag;
 `sha` must be a full lowercase commit SHA. Annotated tags are resolved to commits.
 The tag must resolve to exactly that SHA, reachable from main. Tags are never

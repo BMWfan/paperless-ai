@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preflight:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository_owner == 'BMWfan' && github.repository_id == '1356851836' && github.ref == 'refs/heads/main'
     runs-on: ${{ fromJSON(github.actor == 'BMWfan' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && '["self-hosted","Linux","X64","vps","rootless"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 5
     permissions:
@@ -63,7 +63,8 @@ jobs:
         with:
           script: |
             await require('./.github/scripts/release-policy').preflight({github, context, core});
-            const image = `${context.repo.owner}/${context.repo.repo}`.toLowerCase();
+            // Keep the installed image address stable across repository renames.
+            const image = 'bmwfan/paperless-ai';
             await require('./.github/scripts/registry-tags').requireAbsent(image,
               [context.payload.inputs.tag, `sha-${context.payload.inputs.sha}`],
               `${context.actor}:${process.env.GITHUB_TOKEN}`);
