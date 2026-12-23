@@ -6,7 +6,7 @@ ARG VARIANT=cpu
 ARG CUDA_IMAGE=nvidia/cuda:13.0.3-cudnn-runtime-ubuntu24.04
 
 # ---------------------------------------------------------------- build
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 ARG VARIANT
 WORKDIR /app
 # CPU binaries of ONNX Runtime are bundled with the npm package; the CUDA provider is added below for VARIANT=cuda.
@@ -44,7 +44,7 @@ RUN if [ "$VARIANT" = "cuda" ]; then \
     fi
 
 # ---------------------------------------------------------------- runtime
-FROM node:22-bookworm-slim AS runtime-cpu
+FROM node:26-bookworm-slim AS runtime-cpu
 
 FROM ${CUDA_IMAGE} AS runtime-cuda
 # Node.js from the official image (same version as the build stage).
