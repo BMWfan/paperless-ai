@@ -63,6 +63,23 @@ class WorkflowPolicy(unittest.TestCase):
         self.assertEqual(steps[build]['with']['push'], 'true')
         self.assertTrue(any(s.get('with', {}).get('ref') == '${{ needs.preflight.outputs.sha }}' for s in steps[gate+1:login]))
 
+    def test_rename_preserves_package_and_repository_gates(self):
+        manual = workflow('manualPush.yml')
+        model = workflow('model-regression.yml')
+        identity = "github.repository_owner == 'BMWfan' && github.repository_id == '1356851836'"
+        self.assertEqual(manual['jobs']['preflight']['if'],
+                         identity + " && github.ref == 'refs/heads/main'")
+        self.assertEqual(model['jobs']['measure']['if'],
+                         identity + ' && github.run_attempt == 1 && github.sha == inputs.reviewed_sha')
+        publish = manual['jobs']['publish']
+        self.assertEqual(publish['needs'], 'preflight')
+        gate = next(s['with']['script'] for s in publish['steps']
+                    if 'registry-tags' in s.get('with', {}).get('script', ''))
+        self.assertIn("const image = 'bmwfan/paperless-ai';", gate)
+        self.assertIn("requireAbsent(image,", gate)
+        self.assertIn("core.exportVariable('RELEASE_IMAGE', `ghcr.io/${image}`);", gate)
+        self.assertNotIn('context.repo.repo', gate)
+
     def test_model_measurement_is_manual_and_secret_is_step_scoped(self):
         doc = workflow('model-regression.yml')
         self.assertEqual(set(doc['on']), {'workflow_dispatch'})
