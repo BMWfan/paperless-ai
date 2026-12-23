@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   measure:
-    if: github.repository == 'BMWfan/paperless-ai' && github.run_attempt == 1 && github.sha == inputs.reviewed_sha
+    if: github.repository_owner == 'BMWfan' && github.repository_id == '1356851836' && github.run_attempt == 1 && github.sha == inputs.reviewed_sha
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     environment: model-regression
