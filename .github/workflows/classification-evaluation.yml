@@ -196,7 +196,7 @@ jobs:
       - name: Require the historical 3.x runtime before any experiment
         run: |
           test -f server.js || { echo 'Historical workflow: use its recorded legacy commit; upstream4 is not qualified by this experiment.'; exit 1; }
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22.22.0'
       - name: Install locked development dependencies
@@ -295,7 +295,7 @@ jobs:
       - name: Require the historical 3.x runtime before any experiment
         run: |
           test -f server.js || { echo 'Historical workflow: use its recorded legacy commit; upstream4 is not qualified by this experiment.'; exit 1; }
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22.22.0'
       - name: Install locked dependencies
@@ -392,7 +392,7 @@ jobs:
       - name: Require the historical 3.x runtime before any experiment
         run: |
           test -f server.js || { echo 'Historical workflow: use its recorded legacy commit; upstream4 is not qualified by this experiment.'; exit 1; }
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22.22.0'
       - name: Install locked dependencies
