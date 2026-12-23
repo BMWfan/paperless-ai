@@ -14,7 +14,7 @@ jobs:
 
     steps:
     - name: Close opted-in stale issues
-      uses: actions/stale@v8
+      uses: actions/stale@v11
       with:
         repo-token: ${{ github.token }}
         stale-issue-message: "This opted-in issue will be closed after three more days of inactivity. Respond or remove the stale-opt-in label to keep it open."
