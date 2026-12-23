@@ -60,7 +60,7 @@ services:
       start_period: 60s
       retries: 60
   mock-ai:
-    image: node:22-bookworm-slim
+    image: node:26-bookworm-slim
     networks: [fixture]
     mem_limit: 128m
     command: [node, /fixture/mock.mjs]
