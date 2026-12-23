@@ -1,4 +1,4 @@
-FROM ollama/ollama:0.12.6
+FROM ollama/ollama:0.40.25
 COPY tests/e2e/native-models.sha256 /tmp/native-models.sha256
 # Public models downloaded only at build time; runtime network is internal.
 RUN ollama serve >/tmp/ollama-build.log 2>&1 & server=$!; \
