@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:22.22.0-bookworm-slim AS dependencies
+FROM node:26.15.1-bookworm-slim AS dependencies
 WORKDIR /app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 make g++ \
@@ -9,7 +9,7 @@ RUN --mount=type=secret,id=proxy_ca,target=/run/proxy-ca.pem \
     if [ -f /run/proxy-ca.pem ]; then export NODE_EXTRA_CA_CERTS=/run/proxy-ca.pem; fi; \
     npm_config_nodedir=/usr/local npm ci --no-audit --no-fund
 
-FROM node:22.22.0-bookworm-slim
+FROM node:26.15.1-bookworm-slim
 WORKDIR /app
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
