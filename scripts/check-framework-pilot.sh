@@ -11,7 +11,8 @@ if (( $# )); then
 fi
 
 # Owner-approved revision; the RC version alone does not establish identity.
-framework_commit=e1d055e2dfe26683d069e5b2f6f90840452fef41
+set +x
+framework_commit_sha256=aa94f6dbf9cd6969a979596233d0c1647c0c05a188fd08a0ea7cd61bc69a2809
 framework_version=0.3.0rc2
 guidance_sha256=5081ac9bed4bea6e540ee0fcab74c5f18d8b386a741ed5995aa0a597ac67dfea
 python_version=3.14.8
@@ -22,6 +23,11 @@ case "$FRAMEWORK_GIT_URL" in
 esac
 [[ "$FRAMEWORK_GIT_URL" != *[@?#]* && "$FRAMEWORK_GIT_URL" != *[[:space:]]* ]] ||
   { echo "Use a plain repository URL without credentials or parameters" >&2; exit 2; }
+: "${FRAMEWORK_COMMIT:?Set the approved private FRAMEWORK_COMMIT}"
+[[ "$FRAMEWORK_COMMIT" =~ ^[0-9a-f]{40}$ ]] &&
+  [[ "$(printf %s "$FRAMEWORK_COMMIT" | sha256sum | cut -d' ' -f1)" == "$framework_commit_sha256" ]] ||
+  { echo "Unapproved framework revision" >&2; exit 2; }
+framework_commit="$FRAMEWORK_COMMIT"
 pilot_dir="$(mktemp -d)"
 trap 'rm -rf -- "$pilot_dir"' EXIT
 
