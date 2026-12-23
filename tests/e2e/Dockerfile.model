@@ -1,4 +1,4 @@
-FROM ollama/ollama:0.12.6
+FROM ollama/ollama:0.40.25
 # Download public weights at build time; inference stays on the internal test network.
 RUN ollama serve >/tmp/ollama-build.log 2>&1 & server=$!; \
     trap 'kill "$server"' EXIT; \

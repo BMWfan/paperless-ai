@@ -1,4 +1,4 @@
-FROM ollama/ollama:0.12.6
+FROM ollama/ollama:0.40.25
 ARG QUALITY_MODEL=qwen2.5:0.5b
 COPY tests/quality/model-locks /tmp/quality-model-locks
 RUN ollama serve >/tmp/ollama-build.log 2>&1 & server=$!; \
