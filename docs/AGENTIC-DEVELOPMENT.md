@@ -63,7 +63,8 @@ The build executes code from that source before installation checks run.
 bash scripts/check-framework-pilot.sh
 ```
 
-The [script](../scripts/check-framework-pilot.sh) pins the full Git revision,
+Set `FRAMEWORK_COMMIT` privately to the exact approved Git revision. The
+[script](../scripts/check-framework-pilot.sh) verifies its SHA-256 digest,
 distribution version and bundled security guidance digest. It installs into
 a disposable environment and checks provenance, dependency absence, a missing
 task list and its correction, an escaping symlink, incomplete and completed
